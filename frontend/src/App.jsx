@@ -135,10 +135,10 @@ export default function App() {
         return <ParceirosPage sessao={sessao} />;
       case 'relatorios':
         return <RelatoriosPage sessao={sessao} />;
-        case 'escritorio':
-  return <EscritorioPage abaInicial="escritorio" />;
-case 'metodo':
-  return <EscritorioPage abaInicial="metodo" />;
+      case 'escritorio':
+        return <EscritorioPage key="escritorio" modo="escritorio" />;
+      case 'metodo':
+        return <EscritorioPage key="metodo" modo="metodo" />;
       default:
         return <MeuDiaPage sessao={sessao} modo="meudia" onNavegar={setPagina} />;
     }
