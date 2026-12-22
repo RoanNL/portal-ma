@@ -1,0 +1,301 @@
+{
+ "nota": {
+  "titulo": "Como não quebrar a automação",
+  "linhas": [
+   [
+    "Peça da IA",
+    "Salvar como, na mesma pasta, com o mesmo nome e _rev no fim. Revisar no _rev.",
+    "Editar, renomear, mover ou salvar por cima do arquivo da IA.",
+    "A peça some do cadastro no PJe, da conferência e do placar, e a IA não aprende com a correção."
+   ],
+   [
+    "Nome do arquivo",
+    "[PEÇA] - [CLIENTE] x [PARTE CONTRÁRIA] - 0000552-97, e _rev na versão corrigida.",
+    "Escrever REV, - rev, _REV ou _rev (1).",
+    "A rotina pode não reconhecer a peça revisada."
+   ],
+   [
+    "Fila de protocolo",
+    "Mover o _rev em Word e em PDF para Para_protocolar/<fila>, até 14h.",
+    "Deixar só o Word, texto em vermelho ou [CONFERIR] na peça.",
+    "O cadastro das 15h usa o PDF do _rev e barra peça com marcação."
+   ],
+   [
+    "Pastas do Drive",
+    "Usar as pastas que já existem. Precisa de outra: pedir à Controladoria.",
+    "Renomear, mover ou apagar pasta, principalmente a CLAUDE - mataide - AUTOMACAO.",
+    "As rotinas procuram pelo caminho exato. Mudou o nome, elas não acham."
+   ],
+   [
+    "Modelos",
+    "Copiar o modelo para a sua pasta em Em_confeccao.",
+    "Trabalhar dentro de 03_MODELOS_DE_PECAS.",
+    "O modelo alterado vai para todas as peças seguintes."
+   ],
+   [
+    "Colunas e etiquetas do Juridiq",
+    "Usar a coluna e a etiqueta exatas que já existem.",
+    "Criar parecida, renomear ou apagar coluna, quadro ou etiqueta.",
+    "As rotinas leem por esses nomes. A tarefa fica invisível para elas."
+   ],
+   [
+    "Etiqueta PEÇA FEITA PELA IA",
+    "Manter sempre no card.",
+    "Tirar a etiqueta.",
+    "A rotina de sexta deixa de comparar a peça e de aprender."
+   ],
+   [
+    "Etiqueta Aguardando correção",
+    "Tirar só depois de salvar o _rev.",
+    "Tirar antes, ou concluir o card com ela.",
+    "O controle mostra como revisado o que não foi."
+   ],
+   [
+    "Colunas ENVIAR JURICHAT",
+    "Mover o card só depois de conferir a mensagem.",
+    "Mover por engano ou para testar.",
+    "O Juridiq manda a mensagem padrão ao cliente."
+   ],
+   [
+    "Data fatal",
+    "Dúvida de prazo: etiqueta DUV, comentário e Controladoria.",
+    "Mudar a data fatal do card.",
+    "O prazo passa a ser contado errado em todos os relatórios."
+   ],
+   [
+    "Baixa do card",
+    "Controladoria dá baixa depois do protocolo, com o comprovante.",
+    "Concluir antes de protocolar.",
+    "O prazo sai da lista sem ter sido cumprido."
+   ],
+   [
+    "Card de prazo",
+    "Executor, Lara e Alice nos responsáveis, com data final.",
+    "Deixar sem responsável ou sem data.",
+    "Ninguém é cobrado e a tarefa não entra na fila certa."
+   ],
+   [
+    "Computador do Dr. Max",
+    "Deixar ligado, acordado e com o aplicativo do Claude aberto.",
+    "Fechar o aplicativo ou deixar o Mac dormir no horário das rotinas.",
+    "A rotina não roda na hora."
+   ],
+   [
+    "Chrome",
+    "Deixar o Juridiq e o TST com login feito. Uma conversa do Claude usando o Chrome por vez.",
+    "Usar tela dividida ou duas conversas no Chrome ao mesmo tempo.",
+    "A leitura e o anexo das peças param no meio."
+   ],
+   [
+    "Senhas e acessos",
+    "A pessoa digita a própria senha no sistema.",
+    "Mandar senha, código ou certificado na conversa.",
+    "Expõe o acesso do escritório."
+   ],
+   [
+    "Dados de cliente",
+    "Usar só os sistemas e pastas do escritório.",
+    "Colar dado de cliente em IA ou conta pessoal.",
+    "Quebra o sigilo e a LGPD."
+   ]
+  ],
+  "erro": [
+   "Pare e não tente consertar mexendo em pasta, coluna ou nome.",
+   "Tire um print da tela ou copie a mensagem de erro.",
+   "Comente no card do Juridiq o que aconteceu e avise a Controladoria.",
+   "Se havia prazo do dia, faça à mão e comente no card, para a rotina não repetir a peça."
+  ]
+ },
+ "grupos": [
+  [
+   "Notas técnicas",
+   "Como fazer e o que não fazer",
+   [
+    [
+     "Como não quebrar a automação",
+     "https://drive.google.com/open?id=1K4WG8ZF_uZoLQAchXt83YspZX6Y1DMLZ",
+     "Word"
+    ],
+    [
+     "Padrão do _rev e caminho da peça",
+     "https://drive.google.com/open?id=1hD_UeVMfjtlFGymnMadjhGj91LMWyHdb",
+     "texto"
+    ],
+    [
+     "Cadastro no PJe, passo a passo",
+     "https://drive.google.com/open?id=1N0OHcNKbjiXj4TplAxHt5P-Z6migPcsV",
+     "texto"
+    ],
+    [
+     "Como anexar arquivo no card do Juridiq",
+     "https://drive.google.com/open?id=1URM_jfPaxBkxz4xkJ8MwPRjcQSUW4mMV",
+     "texto"
+    ],
+    [
+     "Como alimentar o painel",
+     "https://drive.google.com/open?id=18lzxR6gNvGVqZDJb5aD-LIADSX-nu0ML",
+     "texto"
+    ],
+    [
+     "Saque de precatório e RPV na Justiça Federal",
+     "https://drive.google.com/open?id=1Sp0_0cJFl4hkPI3hQ-L9hOG_CEIHlTRU",
+     "PDF"
+    ],
+    [
+     "E-Doc: peticionamento eletrônico",
+     "https://drive.google.com/open?id=1i10ewk_ZnukSpkHB2ii67bsIMTSfLK1t",
+     "PDF"
+    ],
+    [
+     "Pasta de notas técnicas",
+     "https://drive.google.com/drive/folders/1DMGhzjjAzNqOhee-xG-RUfUhcAfiPVJR",
+     "pasta"
+    ]
+   ]
+  ],
+  [
+   "Manuais em vigor",
+   "Nova rotina, v2 oficial",
+   [
+    [
+     "Manual geral da nova rotina",
+     "https://drive.google.com/open?id=1e4fSVTPeLvp-DBPCggyfH5x9vQuofITi",
+     "PDF"
+    ],
+    [
+     "Manual geral de novos procedimentos",
+     "https://drive.google.com/open?id=1x9mrH0D22FZzKylo0yvkWZcwMC4kCJab",
+     "PDF"
+    ],
+    [
+     "Apresentação da nova rotina",
+     "https://drive.google.com/open?id=1Up82CuoEIKQXKTqzowrxM_VwaJWPVoyR",
+     "PDF"
+    ]
+   ]
+  ],
+  [
+   "POPs por setor",
+   "Como cada setor trabalha",
+   [
+    [
+     "Leia primeiro",
+     "https://drive.google.com/open?id=1-4fvHki6JxD5lVx6N0WA_A8aMir-ZQPX",
+     "Word"
+    ],
+    [
+     "Controladoria",
+     "https://drive.google.com/open?id=1Eys5ybRG2SzIY4PNDccMSMVQsHCQN6bw",
+     "Word"
+    ],
+    [
+     "Iniciais",
+     "https://drive.google.com/open?id=18dL4DyVxXv0AL3JBBaPsGEq6DZ1Z_fNF",
+     "Word"
+    ],
+    [
+     "Prazos",
+     "https://drive.google.com/open?id=1dJG1OqY__BdbHzhex1M6eIBOh9n9u_sy",
+     "Word"
+    ],
+    [
+     "Execuções",
+     "https://drive.google.com/open?id=1vu1HcXGyugq84_tZhhUGTx-MhljsmqUm",
+     "Word"
+    ],
+    [
+     "Audiências",
+     "https://drive.google.com/open?id=1GNrMqtilDFOV1fCxLInzkMtUB4_brpJu",
+     "Word"
+    ],
+    [
+     "Memoriais e sustentações",
+     "https://drive.google.com/open?id=1CnrGxGP-vBoeJSYZJ0Zf2rBTR4mfIUAm",
+     "Word"
+    ],
+    [
+     "Acordos",
+     "https://drive.google.com/open?id=1U-w1Fs2RiJWo1-CpQCl3HtfcAt9BoQS3",
+     "Word"
+    ],
+    [
+     "Sucesso do Cliente",
+     "https://drive.google.com/open?id=1-GlWwRBJSHJ-6bNRHiiEdtAizTLWqpHA",
+     "Word"
+    ],
+    [
+     "Comercial",
+     "https://drive.google.com/open?id=1GRZqRARMo8nLItuJERxWh7NZ2w_URD2V",
+     "Word"
+    ],
+    [
+     "Marketing",
+     "https://drive.google.com/open?id=1j-oDBfCt6_29DTQEQ40rW1KxtGNrxtZP",
+     "Word"
+    ],
+    [
+     "Administrativo e financeiro",
+     "https://drive.google.com/open?id=12Vb6EdfuOME43qgWKFrGTH3Da9UWvV5U",
+     "Word"
+    ],
+    [
+     "Gestão e rituais",
+     "https://drive.google.com/open?id=1WihJqtjxoFYae_8b4GwOG8jJQYCZbqsA",
+     "Word"
+    ],
+    [
+     "Direção (CEO)",
+     "https://drive.google.com/open?id=1whdHYPjMEN6L7FNkyyOEws5BXN--WD-Q",
+     "Word"
+    ]
+   ]
+  ],
+  [
+   "Manuais v3: aguardando o seu ok",
+   "Minutas de 30/11/2026",
+   [
+    [
+     "Manual de rotinas e POPs, geral",
+     "https://drive.google.com/open?id=1_SheV3zI_Vd9SMN77VasInEH3-jeX_k5",
+     "Word"
+    ],
+    [
+     "Manual de cultura e conduta",
+     "https://drive.google.com/open?id=1Z29KtixyDfha9SBbtGffMB4g2ByGfu_x",
+     "Word"
+    ],
+    [
+     "Guia do Scrum: reuniões, gravação e atas",
+     "https://drive.google.com/open?id=1u1w2WHcLLetAM5LkFEjismK_lfCW3S3U",
+     "Word"
+    ],
+    [
+     "Todos os POPs v3",
+     "https://drive.google.com/drive/folders/173cHn42rbFFwYOsBdudiyyQlb0i3IwTA",
+     "pasta"
+    ]
+   ]
+  ],
+  [
+   "Checklists e materiais",
+   "Para conferir a peça",
+   [
+    [
+     "Baremas e checklists das peças",
+     "https://drive.google.com/drive/folders/1oKDV1YbCDQArKFGfJ_alQK4e3Ywjwkjn",
+     "pasta"
+    ],
+    [
+     "Documentos por tipo de ação (a aprovar)",
+     "https://drive.google.com/open?id=1rhXVD9HnuAIw8oznRwKyPAWmMxmRMqbr",
+     "texto"
+    ],
+    [
+     "Manual da marca",
+     "https://drive.google.com/open?id=1f0d_h6wFU7_r9-Bek7RELqqCRhRDqx2j",
+     "PDF"
+    ]
+   ]
+  ]
+ ]
+}

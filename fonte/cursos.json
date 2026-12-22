@@ -1,0 +1,689 @@
+{
+ "resumo": [
+  [
+   "Gestão e liderança",
+   25
+  ],
+  [
+   "Técnica jurídica",
+   14
+  ],
+  [
+   "IA, produtividade e outros",
+   13
+  ],
+  [
+   "Marketing e vendas",
+   8
+  ],
+  [
+   "Evolução pessoal",
+   4
+  ],
+  [
+   "Oratória e comunicação",
+   4
+  ]
+ ],
+ "plataformas": [
+  [
+   "Kiwify",
+   26
+  ],
+  [
+   "Hotmart",
+   14
+  ],
+  [
+   "Sympla",
+   4
+  ],
+  [
+   "G4 (plataforma propria)",
+   3
+  ],
+  [
+   "Hubla",
+   3
+  ],
+  [
+   "Plataforma propria",
+   2
+  ]
+ ],
+ "tabela": {
+  "titulo": "Cursos e eventos comprados pelo CEO",
+  "nota": "Levantado em 04/12/2026 pelos e-mails de compra e de acesso, de 03/2024 a 10/2026. Cerca de 10 linhas são eventos ou ingressos, marcados na observação. \"Feito?\" fica sem dado até alguém registrar.",
+  "colunas": [
+   "Trilha",
+   "Curso",
+   "Plataforma",
+   "Compra",
+   "Onde acessar",
+   "Feito?",
+   "Observação"
+  ],
+  "linhas": [
+   [
+    "Evolução pessoal",
+    "Ecologia da Presença: Terapia das Terapias, com Roberto Crema",
+    "Sympla",
+    "16/03/2024",
+    "sympla.com.br",
+    "sem dado",
+    "Evento online."
+   ],
+   [
+    "Evolução pessoal",
+    "HIGHMIND",
+    "Kiwify",
+    "03/07/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Tema presumido; acesso reenviado em 03/2026."
+   ],
+   [
+    "Evolução pessoal",
+    "Normose: do rebanho ao Ser, com Roberto Crema",
+    "Sympla",
+    "01/11/2025",
+    "sympla.com.br",
+    "sem dado",
+    "Evento online."
+   ],
+   [
+    "Evolução pessoal",
+    "Legado - Homens que Lideram",
+    "Kiwify",
+    "21/08/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Tema presumido pelo nome."
+   ],
+   [
+    "Gestão e liderança",
+    "CJP: Controladoria Jurídica na Prática - com Diego Castro",
+    "Kiwify",
+    "15/03/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui gravacao do workshop."
+   ],
+   [
+    "Gestão e liderança",
+    "Método Escritório Sob Controle (Turmas 03 a 06)",
+    "Kiwify",
+    "28/03/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Compra na Turma 03 (plano individual); acessos as turmas 04, 05 e 06 liberados depois."
+   ],
+   [
+    "Gestão e liderança",
+    "Dominando a Gestão Previdenciária - com Graziele Alves",
+    "Kiwify",
+    "09/05/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui gravacao e aula de planejamento 2025."
+   ],
+   [
+    "Gestão e liderança",
+    "A Nova Advocacia",
+    "Kiwify",
+    "09/05/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui gravacao e bonus; tema presumido."
+   ],
+   [
+    "Gestão e liderança",
+    "Pré-MBA em Liderança e Gestão | Julho 2025",
+    "Eduzz",
+    "11/07/2025",
+    "eduzz.com",
+    "sem dado",
+    ""
+   ],
+   [
+    "Gestão e liderança",
+    "G4 PASS",
+    "G4 (plataforma propria)",
+    "21/07/2025",
+    "g4educacao.com",
+    "sem dado",
+    ""
+   ],
+   [
+    "Gestão e liderança",
+    "Fraternidade Safe Black - SE 2025",
+    "Kiwify",
+    "24/07/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Provavel grupo/evento da Safe; tema presumido."
+   ],
+   [
+    "Gestão e liderança",
+    "Master MAT - com Rafael Mendes",
+    "Kiwify (depois Hotmart e Hubla)",
+    "07/08/2025",
+    "dashboard.kiwify.com.br / hotmart.com/club / hub.la",
+    "sem dado",
+    "Acesso tambem liberado na Hotmart (03/2026) e convite na Hubla (06/2026)."
+   ],
+   [
+    "Gestão e liderança",
+    "MAT: O Mapa da Advocacia Trabalhista - Turma 04",
+    "Kiwify (depois Hubla)",
+    "07/08/2025",
+    "dashboard.kiwify.com.br / hub.la",
+    "sem dado",
+    "Convite de membro na Hubla em 06/2026."
+   ],
+   [
+    "Gestão e liderança",
+    "G4 Valley 2025",
+    "G4 (plataforma propria)",
+    "30/08/2025",
+    "g4educacao.com",
+    "sem dado",
+    "Evento; acesso liberado (bonus do G4 PASS)."
+   ],
+   [
+    "Gestão e liderança",
+    "Imersão Lidere & Expanda",
+    "Kiwify",
+    "17/10/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    ""
+   ],
+   [
+    "Gestão e liderança",
+    "Dashboard de Gestão 2.0",
+    "Greenn (area de membros Cademi)",
+    "25/10/2025",
+    "cademi.com.br (dominio da area nao identificado)",
+    "sem dado",
+    "Acesso liberado na Cademi inclui 'Script Vendendo Direito' e 'Mentoria Zenith'; novos dados de acesso em 03/11/2025."
+   ],
+   [
+    "Gestão e liderança",
+    "Mentoria Marcello Safe (Turmas 21 e 22)",
+    "Kiwify",
+    "20/11/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Acesso a Turma 22 liberado em 02/2026."
+   ],
+   [
+    "Gestão e liderança",
+    "G4 Bootcamp (edição inaugural)",
+    "G4 (plataforma propria)",
+    "18/02/2026",
+    "g4educacao.com",
+    "sem dado",
+    "Acesso liberado; pode ser bonus do G4 PASS."
+   ],
+   [
+    "Gestão e liderança",
+    "RM Summit Belo Horizonte - 4ª Edição",
+    "Hotmart",
+    "18/03/2026",
+    "hotmart.com",
+    "sem dado",
+    "Evento presencial (ingresso), nao curso gravado."
+   ],
+   [
+    "Gestão e liderança",
+    "Método Sucesso do Cliente Adv - Jornada do Cliente: da prospecção à fidelização",
+    "Kiwify",
+    "20/05/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    ""
+   ],
+   [
+    "Gestão e liderança",
+    "RM Summit - São Paulo",
+    "Hubla",
+    "06/07/2026",
+    "hub.la",
+    "sem dado",
+    "Evento; tres pagamentos concluidos (07/2026 e 09/2026), possivelmente ingressos adicionais."
+   ],
+   [
+    "Gestão e liderança",
+    "Mentoria Diego Castro (area de membros)",
+    "Plataforma propria",
+    "15/07/2026",
+    "diegocastro.net.br",
+    "sem dado",
+    "E-mail de compra nao localizado; so a liberacao da area de membros."
+   ],
+   [
+    "Gestão e liderança",
+    "Curso Intensivo: Liderança Executiva para Resultado",
+    "Hotmart",
+    "20/07/2026",
+    "hotmart.com/club",
+    "sem dado",
+    "Inclui o produto 'Slides da Apresentacao'."
+   ],
+   [
+    "Gestão e liderança",
+    "Academia LIDERE",
+    "TheMembers",
+    "20/07/2026",
+    "themembers.com.br",
+    "sem dado",
+    ""
+   ],
+   [
+    "Gestão e liderança",
+    "Workshop Liderança Estratégica na Prática (10 e 11/08/2026)",
+    "Guru (Digital Manager Guru)",
+    "20/07/2026",
+    "themembers.com.br",
+    "sem dado",
+    "Comprado junto com a inscricao na Academia LIDERE."
+   ],
+   [
+    "Gestão e liderança",
+    "Workshop Gestão Ágil na era da I.A",
+    "Mindmaster (plataforma propria)",
+    "20/07/2026",
+    "mindmaster.com.br",
+    "sem dado",
+    "So o e-mail de boas-vindas; pode ser gratuito."
+   ],
+   [
+    "Gestão e liderança",
+    "Imersão Escritório Sob Controle - Presencial",
+    "Kiwify",
+    "22/07/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Evento presencial; houve compra separada do jantar da imersao (nao listado)."
+   ],
+   [
+    "Gestão e liderança",
+    "Protocolo de Liderança Imediatamente Aplicável - Curso Intensivo",
+    "Hotmart",
+    "28/07/2026",
+    "hotmart.com/club",
+    "sem dado",
+    "Duas confirmacoes de compra aprovada (07/2026 e 11/08/2026)."
+   ],
+   [
+    "Gestão e liderança",
+    "Masterclass Start na Advocacia - Digital",
+    "Kiwify",
+    "06/10/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    ""
+   ],
+   [
+    "IA, produtividade e outros",
+    "LexAI Advogado Digital Pro",
+    "Hotmart",
+    "18/03/2025",
+    "hotmart.com/club",
+    "sem dado",
+    "IA aplicada a advocacia."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Guia de IA para Advogados (Guia de IA + Prompts)",
+    "Kiwify",
+    "05/08/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "IA aplicada a advocacia."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Clint (area de membros da Equipe Clint)",
+    "Cademi",
+    "19/10/2025",
+    "cademi.com.br",
+    "sem dado",
+    "Apenas cadastro na plataforma; conteudo nao identificado (provavel treinamento do CRM)."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Consultoria Individual Online - 60 dias",
+    "Kiwify",
+    "09/11/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Consultoria, nao curso; produtor e tema nao identificados."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Workshop Claude Para Advogados | Do Básico ao Avançado (gravação)",
+    "Hotmart",
+    "24/05/2026",
+    "hotmart.com/club",
+    "sem dado",
+    "IA aplicada a advocacia."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Cartola Métodos",
+    "Hubla",
+    "29/05/2026",
+    "hub.la",
+    "sem dado",
+    "Apenas convite para ser membro; compra nao localizada."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Ingresso 'Inteira' (evento nao identificado, vendedora Juliane Dias Facó Vilela)",
+    "Greenn",
+    "18/06/2026",
+    "greenn.com.br",
+    "sem dado",
+    "Nome do evento nao aparece no e-mail."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Ingresso 'Inteira' (evento nao identificado, vendedor Renato Britto Barufi)",
+    "Greenn",
+    "24/07/2026",
+    "greenn.com.br",
+    "sem dado",
+    "Nome do evento nao aparece no e-mail."
+   ],
+   [
+    "IA, produtividade e outros",
+    "ÁPICE DAY - 1ª Edição",
+    "Kiwify",
+    "07/08/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Provavel evento; tema nao identificado."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Imersão Segundo Cérebro",
+    "Hubla",
+    "31/08/2026",
+    "hub.la",
+    "sem dado",
+    "Inclui a gravacao; produtividade/organizacao."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Claude Impressionador + Comunidade Impressionadora",
+    "Hotmart",
+    "16/09/2026",
+    "portalhashtag.com",
+    "sem dado",
+    "IA (Claude). Compra aprovada; depois a Hotmart enviou e-mail perguntando pelo pagamento (possivel parcela/recorrencia pe"
+   ],
+   [
+    "IA, produtividade e outros",
+    "Código 24K",
+    "AVA Educação (plataforma propria)",
+    "11/10/2026",
+    "avaeducacao.com.br",
+    "sem dado",
+    "So convite de acesso 'para alunos'; compra de curso da AVA nao localizada."
+   ],
+   [
+    "IA, produtividade e outros",
+    "Método J.E.T",
+    "Kiwify",
+    "29/10/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Tema nao consta no e-mail (provavel IA/automacao para advogados)."
+   ],
+   [
+    "Marketing e vendas",
+    "Oficina de Vendas - com Eduardo Arrais",
+    "Kiwify",
+    "09/05/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui order bump."
+   ],
+   [
+    "Marketing e vendas",
+    "Consultoria de Vendas - Eduardo Arrais (Treinamentos de Vendas FCTD)",
+    "Kiwify",
+    "27/05/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    ""
+   ],
+   [
+    "Marketing e vendas",
+    "Mentoria Fechando Contratos Todos os Dias - Turma 03",
+    "Kiwify",
+    "29/07/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Mentoria coletiva."
+   ],
+   [
+    "Marketing e vendas",
+    "Advogado Viral - Planner + Checklist Instagram",
+    "Kiwify",
+    "29/08/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    ""
+   ],
+   [
+    "Marketing e vendas",
+    "Imersão Prospecção Sem Custo",
+    "Kiwify",
+    "09/11/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui replay e playbook de aplicacao."
+   ],
+   [
+    "Marketing e vendas",
+    "Sistema de Geração Pronto",
+    "Hotmart",
+    "03/09/2026",
+    "hotmart.com/club",
+    "sem dado",
+    "Tema presumido pelo nome; produtor nao aparece no assunto."
+   ],
+   [
+    "Marketing e vendas",
+    "Workshop Nicho mais lucrativo do direito previdenciário [3-2026]",
+    "Kiwify",
+    "04/09/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui order bump. Confirmacao de inscricao enviada pela Safe Editora."
+   ],
+   [
+    "Marketing e vendas",
+    "Marca Pessoal Lucrativa",
+    "Hotmart",
+    "07/09/2026",
+    "hotmart.com/club",
+    "sem dado",
+    ""
+   ],
+   [
+    "Oratória e comunicação",
+    "Dominando a Sustentação Oral",
+    "Hotmart",
+    "10/07/2024",
+    "hotmart.com/club",
+    "sem dado",
+    "Oratoria forense."
+   ],
+   [
+    "Oratória e comunicação",
+    "3 Chaves da Comunicação e Convivência",
+    "Hotmart",
+    "24/03/2025",
+    "hotmart.com/club",
+    "sem dado",
+    ""
+   ],
+   [
+    "Oratória e comunicação",
+    "Voz de Respeito (Acesso Gold + suporte)",
+    "Cademi",
+    "03/02/2026",
+    "alunos.institutodanielowski.com",
+    "sem dado",
+    ""
+   ],
+   [
+    "Oratória e comunicação",
+    "Treinamento Estruturas da Linguagem",
+    "Plataforma propria",
+    "12/06/2026",
+    "samirabud.com",
+    "sem dado",
+    ""
+   ],
+   [
+    "Técnica jurídica",
+    "Treinamento em Recurso de Revista e demais recursos de Turma do TST",
+    "Sympla",
+    "09/06/2024",
+    "sympla.com.br",
+    "sem dado",
+    "Ingresso de 06/2024; pode ser a mesma inscricao do treinamento do Instituto Pérola."
+   ],
+   [
+    "Técnica jurídica",
+    "Treinamento Processual 'O Caminho das Pedras para o TST' - Turma Renata Cerutti (07 a 10/08/2024)",
+    "Direto (e-mail)",
+    "19/07/2024",
+    "sem dado",
+    "sem dado",
+    "Imersao presencial."
+   ],
+   [
+    "Técnica jurídica",
+    "Movimento da Advocacia Trabalhista Independente",
+    "HeroSpark",
+    "22/11/2024",
+    "herospark.com",
+    "sem dado",
+    "Tema presumido."
+   ],
+   [
+    "Técnica jurídica",
+    "Fundeb & Fontes de Recursos da Educação Pública",
+    "Hotmart",
+    "20/07/2025",
+    "hotmart.com/club",
+    "sem dado",
+    ""
+   ],
+   [
+    "Técnica jurídica",
+    "Curso ao vivo de Recurso de Revista",
+    "Kiwify",
+    "30/09/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui modelo de RR, checklist de admissibilidade e gravacao por 3 meses."
+   ],
+   [
+    "Técnica jurídica",
+    "Novas Teses Vinculantes do TST",
+    "Hotmart",
+    "24/10/2025",
+    "hotmart.com/club",
+    "sem dado",
+    ""
+   ],
+   [
+    "Técnica jurídica",
+    "Audiência Trabalhista (area de membros)",
+    "Astron Members",
+    "03/11/2025",
+    "astronmembers.com.br",
+    "sem dado",
+    "Nome do curso inferido do identificador da area de membros."
+   ],
+   [
+    "Técnica jurídica",
+    "Prática em Acidente de Trabalho 2.0",
+    "Kiwify",
+    "06/11/2025",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    ""
+   ],
+   [
+    "Técnica jurídica",
+    "100 Importantes Decisões do TST em 2025 Comentadas",
+    "Hotmart",
+    "02/12/2025",
+    "hotmart.com/club",
+    "sem dado",
+    ""
+   ],
+   [
+    "Técnica jurídica",
+    "Imersão Dominando o Direito Bancário [01/2026]",
+    "Kiwify",
+    "11/02/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    "Inclui gravacao, playbook de execucao e combo 2 em 1."
+   ],
+   [
+    "Técnica jurídica",
+    "Curso Intensivo: Como Iniciar na Advocacia Tributária",
+    "Hotmart",
+    "03/03/2026",
+    "hotmart.com/club",
+    "sem dado",
+    ""
+   ],
+   [
+    "Técnica jurídica",
+    "IX Conferência Estadual da Advocacia Baiana",
+    "Sympla",
+    "29/07/2026",
+    "sympla.com.br",
+    "sem dado",
+    "Congresso com certificado, nao curso."
+   ],
+   [
+    "Técnica jurídica",
+    "XVI EBAT - Encontro Baiano da Advocacia Trabalhista",
+    "Even3",
+    "26/08/2026",
+    "even3.com.br",
+    "sem dado",
+    "Congresso com certificado, nao curso."
+   ],
+   [
+    "Técnica jurídica",
+    "Como preencher o seu ofício precatório do TJBA",
+    "Kiwify",
+    "06/10/2026",
+    "dashboard.kiwify.com.br",
+    "sem dado",
+    ""
+   ]
+  ]
+ },
+ "pastas": {
+  "Evolução pessoal": "1gMM3aK0oXWWr8-CAveUjcGYUfajEyVVP",
+  "Gestão e liderança": "1ukRsawVbyiNwelO5TF7x81dbNgK7Uu7x",
+  "IA, produtividade e outros": "1ge8ZfS0q5utV9UPcEIcxJ-q0u1eq0Yip",
+  "Marketing e vendas": "1GyRdsVTVXXeopshI1jbEGsSo7-psr_H9",
+  "Oratória e comunicação": "1z-AGnP2zCqsA2HqNhbg-ryQRVWvz-0Kd",
+  "Técnica jurídica": "1Ee4SJd2GhW1scRR2PVXPCKQO0GE8_vJ9"
+ }
+}

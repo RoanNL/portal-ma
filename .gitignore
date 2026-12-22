@@ -1,0 +1,41 @@
+# --- Build e temporários ---
+publicar/
+*.tmp
+*.bak
+*.bak-*
+*antes*
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
+
+# --- Segurança e credenciais (NUNCA versionar) ---
+.env
+.env.*
+usuarios.json
+*.key
+*.pem
+*.pfx
+*.p12
+
+# --- Dados reais com clientes / processos / R$ (LGPD) ---
+fonte/filas.json
+fonte/quadro.json
+fonte/painel.json
+fonte/execucoes.json
+fonte/inicio.json
+fonte/v1.json
+fonte/sindicatos.json
+fonte/historico.json
+fonte/pauta.json
+fonte/pauta-setores.json
+fonte/comercial-kommo.json
+fonte/jurichat-envios.json
+fonte/frente-sindical.json
+ferramentas/filas/contexto.json
+ferramentas/filas/dados/
+ferramentas/mapa-execucoes/dados/
+ferramentas/relatorio-execucoes/dados/
+ferramentas/relatorio-sindicatos/dados/

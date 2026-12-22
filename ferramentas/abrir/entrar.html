@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portal MA · Entrar</title>
+<style>
+:root{--brand:#cc1414;--side:#141012;--line:#ddd3d3;--muted:#6b6062;--bad:#b3261e;--ok:#1e7a3c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#1d1718;
+ background:#f6f2f2 url(/entrar/logo.png) no-repeat center 40%/min(80vw,720px);background-blend-mode:normal}
+body::before{content:"";position:fixed;inset:0;background:rgba(246,242,242,.93);z-index:0}
+main{position:relative;z-index:1;width:min(92vw,400px);background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px 26px;box-shadow:0 10px 40px rgba(20,16,18,.12)}
+.logo{display:block;width:220px;max-width:80%;margin:0 auto 14px}
+h1{font-size:20px;margin:0 0 4px;text-align:center}p.sub{margin:0 0 18px;text-align:center;color:var(--muted);font-size:14.5px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input{width:100%;font:inherit;padding:11px 12px;border:1px solid var(--line);border-radius:10px}input:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+button{width:100%;margin-top:18px;font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:var(--brand);color:#fff;cursor:pointer}button:disabled{opacity:.6}
+.msg{min-height:1.4em;margin:12px 0 0;font-size:14px;color:var(--bad)}.msg.ok{color:var(--ok)}
+.dica{font-size:13px;color:var(--muted);margin:6px 0 0}[hidden]{display:none!important}
+a{color:var(--brand)}
+</style></head><body><main>
+<img class="logo" src="/entrar/logo.png" alt="Maximiliano Ataíde Advocacia">
+<form id="fEntrar" hidden autocomplete="on">
+ <h1>Portal MA</h1><p class="sub">Entre com o e-mail de cadastro do Juridiq.</p>
+ <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+ <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+ <p class="dica">No 1º acesso, a senha é a sua data de nascimento (ddmmaaaa).</p>
+ <button type="submit">Entrar</button><p class="msg" role="status"></p>
+</form>
+<form id="fTrocar" hidden>
+ <h1 id="tTit">Crie a sua senha</h1><p class="sub" id="tSub">Antes de abrir o portal, troque a senha do 1º acesso.</p>
+ <div id="boxAtual" hidden><label for="atual">Senha atual</label><input id="atual" type="password" autocomplete="current-password"></div>
+ <label for="nova">Senha nova</label><input id="nova" type="password" autocomplete="new-password" minlength="8" required>
+ <label for="conf">Repita a senha nova</label><input id="conf" type="password" autocomplete="new-password" minlength="8" required>
+ <p class="dica">Pelo menos 8 caracteres. Não use a data de nascimento.</p>
+ <button type="submit">Salvar senha</button><p class="msg" role="status"></p>
+ <p class="dica" id="voltar" hidden><a href="/">Voltar ao portal</a></p>
+</form>
+</main>
+<script>
+(()=>{const $=s=>document.querySelector(s),fE=$('#fEntrar'),fT=$('#fTrocar');
+const post=async(u,o)=>{const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o),credentials:'same-origin'});let j={};try{j=await r.json()}catch(x){}return [r.ok,j]};
+const trocar=(voluntario)=>{fE.hidden=true;fT.hidden=false;$('#boxAtual').hidden=!voluntario;$('#voltar').hidden=!voluntario;
+ if(voluntario){$('#tTit').textContent='Trocar a senha';$('#tSub').textContent='Digite a senha atual e a nova.';$('#atual').required=true;$('#atual').focus()}else $('#nova').focus()};
+const entrar=()=>{fT.hidden=true;fE.hidden=false;$('#email').focus()};
+fetch('/sessao.json',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(s=>{
+ if(s&&s.trocar)trocar(false);else if(s&&/[?&]trocar=1/.test(location.search))trocar(true);else if(s)location.replace('/');else entrar()}).catch(entrar);
+fE.addEventListener('submit',async e=>{e.preventDefault();const b=fE.querySelector('button'),m=fE.querySelector('.msg');b.disabled=true;m.className='msg';m.textContent='Conferindo…';
+ const [ok,j]=await post('/entrar',{email:$('#email').value,senha:$('#senha').value});b.disabled=false;
+ if(!ok){m.textContent=j.erro||'Não foi possível entrar.';$('#senha').value='';$('#senha').focus();return}
+ m.textContent='';if(j.trocar)trocar(false);else location.replace('/')});
+fT.addEventListener('submit',async e=>{e.preventDefault();const b=fT.querySelector('button'),m=fT.querySelector('.msg');
+ if($('#nova').value!==$('#conf').value){m.className='msg';m.textContent='As duas senhas novas não são iguais.';return}
+ b.disabled=true;m.className='msg';m.textContent='Salvando…';
+ const [ok,j]=await post('/trocar-senha',{atual:$('#atual').value,nova:$('#nova').value,confirma:$('#conf').value});b.disabled=false;
+ if(!ok){m.textContent=j.erro||'Não foi possível salvar.';if((j.erro||'').includes('login'))setTimeout(()=>location.replace('/entrar'),1500);return}
+ m.className='msg ok';m.textContent=j.msg||'Senha salva.';setTimeout(()=>location.replace('/'),900)});
+})();
+</script></body></html>
