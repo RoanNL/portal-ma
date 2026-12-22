@@ -1,0 +1,9 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ma-brand: #cc1414;
+  --color-ma-side: #141012;
+  --color-ma-surface: #f7f5f5;
+  --color-ma-line: #e4dddd;
+  --color-ma-muted: #6b6264;
+}

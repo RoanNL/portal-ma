@@ -40,3 +40,6 @@ ferramentas/filas/dados/
 ferramentas/mapa-execucoes/dados/
 ferramentas/relatorio-execucoes/dados/
 ferramentas/relatorio-sindicatos/dados/
+
+frontend/node_modules/
+frontend/dist/
