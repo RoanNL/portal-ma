@@ -18,5 +18,24 @@ services:
       timeout: 5s
       retries: 10
 
+  portal:
+    profiles: ["prod"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: portal-ma-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${PG_USER:-portal_ma}:${PG_PASSWORD:-portal_ma_dev_trocar}@postgres:5432/${PG_DB:-portal_ma}
+      SESSION_HOURS: ${SESSION_HOURS:-12}
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: http://127.0.0.1:8080,http://localhost:8080
+      AUTH_GOOGLE_ENABLED: ${AUTH_GOOGLE_ENABLED:-false}
+    ports:
+      - "127.0.0.1:8080:8000"
+
 volumes:
   portal_ma_pgdata:
