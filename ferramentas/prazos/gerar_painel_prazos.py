@@ -24,6 +24,9 @@ Uso: python3 ferramentas/prazos/gerar_painel_prazos.py   (MA_RAIZ aponta outra r
 import csv, json, os, re, sys, datetime, glob
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import calendario
+
 I = Path(__file__).resolve().parents[2]                       # .../intranet
 RAIZ = Path(os.environ.get('MA_RAIZ') or I.parents[2])       # Meu Drive
 ESC = RAIZ / 'ESCRITORIO MAXIMILIANO ATAIDE'
@@ -40,24 +43,13 @@ def data(s):
 
 
 def du(d):
-    """Dias úteis de hoje até d (negativo se já passou)."""
-    if not d: return None
-    a, b, s = (HOJE, d, 1) if d >= HOJE else (d, HOJE, -1)
-    n = 0; x = a
-    while x < b:
-        x += datetime.timedelta(days=1)
-        if x.weekday() < 5: n += 1
-    return n * s
+    """Dias úteis de hoje até d (negativo se já passou), descontando feriados e recesso."""
+    return calendario.dias_uteis_entre(HOJE, d)
 
 
 def du_entre(a, b):
-    """Dias úteis de a até b (b depois de a = positivo)."""
-    if not a or not b: return None
-    s = 1 if b >= a else -1; x, y = (a, b) if s > 0 else (b, a); n = 0
-    while x < y:
-        x += datetime.timedelta(days=1)
-        if x.weekday() < 5: n += 1
-    return n * s
+    """Dias úteis de a até b (b depois de a = positivo), descontando feriados e recesso."""
+    return calendario.dias_uteis_entre(a, b)
 
 
 def dm(d): return '' if not d else f'{d:%d/%m}' if d.year == HOJE.year else f'{d:%d/%m/%y}'
@@ -249,7 +241,7 @@ def main():
            'conferencia_pje_falta': '' if pje_nome else 'Ainda não há "Prazos vencidos - conferencia PJe (<data>).csv" em Paineis_e_relatorios. Quando existir, a coluna situacao entra em cada card.',
            'regra': {'referencia': '60% do fatal do título e 40% da data interna, em dias úteis; com um só, ele mesmo.',
                      'urgente': 'referência em até 2 dias úteis ou já passada', 'importante': 'prazo processual, audiência ou perícia, prioridade Alta ou fatal no título',
-                     'dia_util': 'segunda a sexta; feriados ainda não entram (a conferir no calendário do tribunal)'},
+                     'dia_util': 'segunda a sexta, descontando feriados nacionais, da Bahia, de Feira de Santana, forenses (Lei 5.010/66) e suspensão de 20/12 a 20/01 (conferir portarias locais do tribunal)'},
            'concluido_por_coluna': CONTA['concluido_por_coluna'],
            'regra_protocolado': 'Regra do CEO (18/12/2026): card em PROTOCOLADO, Protocoladas ou Declinados conta como concluído, mesmo sem a data de conclusão no Juridiq.',
            'quadrantes': QUAD, 'matriz': {q: sum(1 for x in todos if x['quadrante'] == q) for q in QUAD},

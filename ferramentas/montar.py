@@ -149,7 +149,7 @@ def main():
         if (FONTE / n).exists(): shutil.copy(FONTE / n, OUT / n)
     if (FONTE / "v2.js").exists(): shutil.copy(FONTE / "v2.js", OUT / "v2.js")   # v2 (16/12/2026): menu em acordeão e esteira de peças
     if (FONTE / "login.js").exists(): shutil.copy(FONTE / "login.js", OUT / "login.js")   # login (17/12/2026); usuarios.json NUNCA vem para publicar/
-    for n in ("final.js", "comercial-kommo.json"):   # final (17/12/2026): painel de prazos, Plano 2027, Kommo (contagens, sem R$); painel-prazos.json e plano2027.json NUNCA vêm para publicar/
+    for n in ("final.js", "comercial-kommo.json", "feriados.json"):   # final (17/12/2026) + feriados (Fase 1.3)
         if (FONTE / n).exists(): shutil.copy(FONTE / n, OUT / n)
     # conferência de dados pessoais: CPF e sequências longas de nomes próprios fora de instituições
     alerta = []

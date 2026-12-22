@@ -75,7 +75,11 @@ const ET={rev1:['info','REV1 · 1ª revisão'],rev2:['warn','REV2 · 2ª revisã
 const SS=()=>window.SESSAO||{};const CTR=()=>!!SS().controladoria;   // final (17/12/2026): Conferido só para a Controladoria (servidor confere de novo)
 /* cadência (decisão de 16/12/2026, proposta v4 §3.2): cards antigos D-5 REV1, D-4 REV2, D-3 Conferido, D-2 protocolo; D-0 proibido.
    Cards novos: 15 dias D-10 a D-7; 8 dias D-7 a D-4; 5 dias D-5 a D-2. O card do Juridiq ainda não traz o tamanho do prazo: a tela usa a dos antigos. */
-const duAntes=(dt,n)=>{const d=new Date(dt);let k=0;while(k<n){d.setDate(d.getDate()-1);if(d.getDay()%6)k++}return d};
+let FERIADOS=null;
+const lerFeriados=async()=>{if(FERIADOS)return FERIADOS;FERIADOS=new Set();try{const r=await fetch('feriados.json',{cache:'no-store'});if(r.ok){const d=await r.json();for(const k of Object.keys(d.datas||{}))FERIADOS.add(k)}}catch(x){}return FERIADOS};
+const isoDia=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const ehDiaUtil=d=>d.getDay()%6!==0&&!(FERIADOS&&FERIADOS.has(isoDia(d)));
+const duAntes=(dt,n)=>{const d=new Date(dt);let k=0,g=0;while(k<n&&g++<400){d.setDate(d.getDate()-1);if(ehDiaUtil(d))k++}return d};
 const ddmm=d=>`${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
 const cadencia=(F,x)=>{const f=F[x.processo];if(!f||!f.dt)return '';const E=[['REV1',5],['REV2',4],['Conferido',3],['Protocolo',2]];
   const feito=x.etapa==='rev1'?0:x.etapa==='devolvida'?1:x.etapa==='rev2'?(x.rev2?(x.conferido?3:2):1):x.protocolo?4:x.conferido?3:2;
@@ -85,7 +89,7 @@ const VER={ia:'IA',rev:'_rev',dev:'_dev',devrev:'_dev_rev',rev2:'_rev2'};
 let EST=null,ESTerro='';
 const lerEsteira=async forca=>{try{const r=await fetch('privado/esteira.json'+(forca?'?f=1':''),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);EST=await r.json();ESTerro='';setTimeout(contarEsteira,0)}catch(x){EST=null;ESTerro=x.message}return EST};
 let FATAL=null;
-const fatais=async()=>{if(FATAL)return FATAL;FATAL={};try{const Q=await fetch('quadro.json').then(r=>r.json());
+const fatais=async()=>{await lerFeriados();if(FATAL)return FATAL;FATAL={};try{const Q=await fetch('quadro.json').then(r=>r.json());
   for(const S of Object.values(Q.setores))for(const l of S.linhas){const m=/(\d{7}-\d{2})/.exec(l[1]||''),d=/(\d\d)\/(\d\d)\/(\d{4})/.exec(l[0]||'');if(!m||!d)continue;
     const h=new Date();h.setHours(12,0,0,0);const dt=new Date(+d[3],d[2]-1,+d[1],12),dias=Math.round((dt-h)/864e5);const o=FATAL[m[1]];   /* final (17/12/2026): vale a data mais próxima de hoje para a frente; sem ela, a última que passou */
     if(!o||(dias>=0&&(o.dias<0||dias<o.dias))||(dias<0&&o.dias<0&&dias>o.dias))FATAL[m[1]]={dias,dt,data:`${d[1]}/${d[2]}`,proc:l[1],quem:l[5]||''}}}catch(x){}return FATAL};
