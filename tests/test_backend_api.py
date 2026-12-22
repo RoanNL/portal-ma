@@ -7,6 +7,33 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
+from psycopg.types.json import Jsonb
+
+
+@pytest.fixture
+def preservar_snapshots():
+    chaves = ["plano2027", "relatorios"]
+    with psycopg.connect(settings.database_url) as conn:
+        anteriores = conn.execute(
+            "SELECT chave, payload, restrito_ceo, contem_rs, gerado_em FROM snapshots_dados WHERE chave = ANY(%s)",
+            (chaves,),
+        ).fetchall()
+    try:
+        yield
+    finally:
+        with psycopg.connect(settings.database_url) as conn:
+            conn.execute("DELETE FROM snapshots_dados WHERE chave = ANY(%s)", (chaves,))
+            for chave, payload, restrito_ceo, contem_rs, gerado_em in anteriores:
+                conn.execute(
+                    """
+                    INSERT INTO snapshots_dados (chave, payload, restrito_ceo, contem_rs, gerado_em, atualizado_em)
+                    VALUES (%s, %s, %s, %s, %s, NOW())
+                    """,
+                    (chave, Jsonb(payload), restrito_ceo, contem_rs, gerado_em),
+                )
+
+
+
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
@@ -38,7 +65,7 @@ def test_saude_e_bloqueio_sem_sessao():
         assert client.get("/privado/banco/projetos.json").status_code == 401
 
 
-def test_login_ceo_snapshots_e_corte_de_reais():
+def test_login_ceo_snapshots_e_corte_de_reais(preservar_snapshots):
     with TestClient(app) as ceo, TestClient(app) as adv:
         assert ceo.post("/entrar", json={"email": "dev@mataide.adv.br", "senha": "dev12345"}).status_code == 200
         assert adv.post("/entrar", json={"email": "adv.dev@mataide.adv.br", "senha": "dev12345"}).status_code == 200
@@ -89,6 +116,9 @@ def test_banco_projetos_e_protocolo_auditoria():
             json={"raiz": f"Peca - Autor x Re - 0000123-45-{sufixo}", "arquivo": "Peca_rev2.docx", "pasta": "Para_protocolar/Prazos"},
         )
         assert rc.status_code == 200
+        assert ctr.get("/privado/banco/esteira.json").status_code == 200
+        assert ctr.get("/privado/banco/conferencias.json").status_code == 200
+        assert ctr.get("/privado/banco/protocolos.json").status_code == 200
 
         # Confirma que a tabela auditoria bloqueia DELETE (trigger imutavel)
         with psycopg.connect(settings.database_url) as conn:

@@ -44,6 +44,6 @@ def saude():
 
 
 app.include_router(auth_router.router)
-app.include_router(bancos_router.router)
 app.include_router(esteira_router.router)
+app.include_router(bancos_router.router)
 app.include_router(snapshots_router.router)
