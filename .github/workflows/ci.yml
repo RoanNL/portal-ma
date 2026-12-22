@@ -70,3 +70,18 @@ jobs:
           else
             echo "Pasta tests/ ainda não criada."
           fi
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build do front-end React
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+          
