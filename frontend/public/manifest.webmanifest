@@ -1,0 +1,9 @@
+{
+  "name": "Portal MA — Gestão Estratégica",
+  "short_name": "Portal MA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#cc1414",
+  "lang": "pt-BR"
+}
