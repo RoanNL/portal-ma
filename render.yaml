@@ -1,0 +1,27 @@
+databases:
+  - name: portal-ma-db
+    databaseName: portal_ma
+    user: portal_ma
+    plan: free
+
+services:
+  - type: web
+    name: portal-ma
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    branch: main
+    plan: free
+    healthCheckPath: /saude
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portal-ma-db
+          property: connectionString
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: SESSION_HOURS
+        value: "12"
+      - key: AUTH_GOOGLE_ENABLED
+        value: "false"
+      - key: CORS_ORIGINS
+        sync: false
