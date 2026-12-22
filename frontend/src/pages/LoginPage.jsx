@@ -1,7 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { apiFetch } from '../api';
 
-export default function LoginPage({ modoTroca = false, voluntario = false, onSucesso, onCancelarTroca }) {
+export default function LoginPage({
+  modoTroca = false,
+  voluntario = false,
+  onSucesso,
+  onCancelarTroca,
+}) {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [atual, setAtual] = useState('');
@@ -10,16 +15,34 @@ export default function LoginPage({ modoTroca = false, voluntario = false, onSuc
   const [msg, setMsg] = useState({ tipo: '', texto: '' });
   const [carregando, setCarregando] = useState(false);
 
+  const emailRef = useRef(null);
+  const senhaRef = useRef(null);
+  const atualRef = useRef(null);
+  const novaRef = useRef(null);
+
+  useEffect(() => {
+    setMsg({ tipo: '', texto: '' });
+    if (!modoTroca) {
+      emailRef.current?.focus();
+    } else if (voluntario) {
+      atualRef.current?.focus();
+    } else {
+      novaRef.current?.focus();
+    }
+  }, [modoTroca, voluntario]);
+
   async function handleLogin(e) {
     e.preventDefault();
     setCarregando(true);
-    setMsg({ tipo: '', texto: 'Conferindo…' });
+    setMsg({ tipo: 'erro', texto: 'Conferindo…' });
     try {
       await apiFetch('/entrar', { method: 'POST', body: { email, senha } });
+      setMsg({ tipo: '', texto: '' });
       await onSucesso();
     } catch (err) {
-      setMsg({ tipo: 'erro', texto: err.message });
+      setMsg({ tipo: 'erro', texto: err.message || 'Não foi possível entrar.' });
       setSenha('');
+      senhaRef.current?.focus();
     } finally {
       setCarregando(false);
     }
@@ -32,159 +55,223 @@ export default function LoginPage({ modoTroca = false, voluntario = false, onSuc
       return;
     }
     setCarregando(true);
-    setMsg({ tipo: '', texto: 'Salvando…' });
+    setMsg({ tipo: 'erro', texto: 'Salvando…' });
     try {
       const res = await apiFetch('/trocar-senha', {
         method: 'POST',
         body: { atual, nova, confirma },
       });
       setMsg({ tipo: 'ok', texto: res.msg || 'Senha salva.' });
-      setTimeout(() => onSucesso(), 700);
+      setTimeout(() => onSucesso(), 900);
     } catch (err) {
-      setMsg({ tipo: 'erro', texto: err.message });
+      setMsg({ tipo: 'erro', texto: err.message || 'Não foi possível salvar.' });
     } finally {
       setCarregando(false);
     }
   }
 
+  const inputClass =
+    'w-full bg-white text-[#1d1718] border border-[#ddd3d3] rounded-[10px] px-3 py-[11px] text-[16px] leading-[1.45] focus:outline-2 focus:outline-[#cc1414] focus:outline-offset-[1px] focus:border-transparent';
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f6f2f2] p-4">
-      <div className="w-full max-w-md bg-white border border-ma-line rounded-2xl p-7 shadow-lg">
-        <div className="flex items-center justify-center gap-3 mb-5">
-          <div className="w-11 h-11 rounded-lg bg-gradient-to-br from-ma-brand to-black text-white font-serif font-bold text-xl grid place-items-center">
-            MA
-          </div>
-          <div>
-            <h1 className="text-xl font-bold leading-tight">
-              Portal <span className="text-ma-brand">MA</span>
-            </h1>
-            <p className="text-xs text-ma-muted">Maximiliano Ataíde Advocacia</p>
-          </div>
-        </div>
+    <div
+      className="relative min-h-screen flex items-center justify-center text-[#1d1718] text-[16px] leading-[1.45]"
+      style={{
+        fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        backgroundColor: '#f6f2f2',
+        backgroundImage: 'url(/logo.png)',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center 40%',
+        backgroundSize: 'min(80vw, 720px)',
+        colorScheme: 'light',
+      }}
+    >
+      {/* Véu translúcido idêntico ao body::before do entrar.html */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 z-0"
+        style={{ background: 'rgba(246, 242, 242, 0.93)' }}
+      />
+
+      <main
+        className="relative z-10 bg-white border border-[#ddd3d3] rounded-[16px] px-[26px] py-[28px]"
+        style={{
+          width: 'min(92vw, 400px)',
+          boxShadow: '0 10px 40px rgba(20, 16, 18, 0.12)',
+        }}
+      >
+        <img
+          src="/logo.png"
+          alt="Maximiliano Ataíde Advocacia"
+          className="block w-[220px] max-w-[80%] mx-auto mb-[14px]"
+        />
 
         {!modoTroca ? (
-          <form onSubmit={handleLogin} className="space-y-4">
-            <p className="text-sm text-center text-ma-muted">
-              Entre com o e-mail de cadastro do escritório.
+          <form onSubmit={handleLogin} autoComplete="on">
+            <h1 className="text-[20px] font-bold text-center text-[#1d1718] m-0 mb-1">
+              Portal MA
+            </h1>
+            <p className="text-[14.5px] text-center text-[#6b6062] m-0 mb-[18px]">
+              Entre com o e-mail de cadastro do Juridiq.
             </p>
-            <div>
-              <label className="block text-sm font-semibold mb-1" htmlFor="email">
-                E-mail
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                autoFocus
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-ma-line px-3 py-2.5 text-sm focus:outline-2 focus:outline-ma-brand"
-                placeholder="nome@mataide.adv.br"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-1" htmlFor="senha">
-                Senha
-              </label>
-              <input
-                id="senha"
-                type="password"
-                required
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                className="w-full rounded-lg border border-ma-line px-3 py-2.5 text-sm focus:outline-2 focus:outline-ma-brand"
-              />
-              <p className="text-xs text-ma-muted mt-1">
-                No 1º acesso, a senha é a data de nascimento (ddmmaaaa).
-              </p>
-            </div>
+
+            <label
+              htmlFor="email"
+              className="block font-semibold text-[14px] text-[#1d1718] mt-3 mb-1"
+            >
+              E-mail
+            </label>
+            <input
+              ref={emailRef}
+              id="email"
+              type="email"
+              autoComplete="username"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputClass}
+            />
+
+            <label
+              htmlFor="senha"
+              className="block font-semibold text-[14px] text-[#1d1718] mt-3 mb-1"
+            >
+              Senha
+            </label>
+            <input
+              ref={senhaRef}
+              id="senha"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={senha}
+              onChange={(e) => setSenha(e.target.value)}
+              className={inputClass}
+            />
+
+            <p className="text-[13px] text-[#6b6062] mt-[6px] mb-0">
+              No 1º acesso, a senha é a sua data de nascimento (ddmmaaaa).
+            </p>
+
             <button
               type="submit"
               disabled={carregando}
-              className="w-full bg-ma-brand hover:bg-[#a80f0f] text-white font-semibold py-2.5 rounded-lg cursor-pointer disabled:opacity-60 transition"
+              className="w-full mt-[18px] py-3 px-3 border-0 rounded-[10px] bg-[#cc1414] text-white font-bold text-[16px] cursor-pointer disabled:opacity-60"
             >
-              {carregando ? 'Entrando…' : 'Entrar'}
+              Entrar
             </button>
+
+            <p
+              role="status"
+              className={`min-h-[1.4em] mt-3 mb-0 text-[14px] ${
+                msg.tipo === 'ok' ? 'text-[#1e7a3c]' : 'text-[#b3261e]'
+              }`}
+            >
+              {msg.texto}
+            </p>
           </form>
         ) : (
-          <form onSubmit={handleTrocar} className="space-y-4">
-            <div className="text-center">
-              <h2 className="text-lg font-bold">
-                {voluntario ? 'Trocar senha' : 'Crie a sua senha'}
-              </h2>
-              <p className="text-sm text-ma-muted">
-                {voluntario
-                  ? 'Digite a senha atual e escolha a nova.'
-                  : 'Antes de abrir o portal, troque a senha do 1º acesso.'}
-              </p>
-            </div>
+          <form onSubmit={handleTrocar}>
+            <h1 className="text-[20px] font-bold text-center text-[#1d1718] m-0 mb-1">
+              {voluntario ? 'Trocar a senha' : 'Crie a sua senha'}
+            </h1>
+            <p className="text-[14.5px] text-center text-[#6b6062] m-0 mb-[18px]">
+              {voluntario
+                ? 'Digite a senha atual e a nova.'
+                : 'Antes de abrir o portal, troque a senha do 1º acesso.'}
+            </p>
+
             {voluntario && (
               <div>
-                <label className="block text-sm font-semibold mb-1">Senha atual</label>
+                <label
+                  htmlFor="atual"
+                  className="block font-semibold text-[14px] text-[#1d1718] mt-3 mb-1"
+                >
+                  Senha atual
+                </label>
                 <input
+                  ref={atualRef}
+                  id="atual"
                   type="password"
+                  autoComplete="current-password"
                   required
                   value={atual}
                   onChange={(e) => setAtual(e.target.value)}
-                  className="w-full rounded-lg border border-ma-line px-3 py-2.5 text-sm"
+                  className={inputClass}
                 />
               </div>
             )}
-            <div>
-              <label className="block text-sm font-semibold mb-1">Senha nova</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={nova}
-                onChange={(e) => setNova(e.target.value)}
-                className="w-full rounded-lg border border-ma-line px-3 py-2.5 text-sm"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold mb-1">Repita a senha nova</label>
-              <input
-                type="password"
-                required
-                minLength={8}
-                value={confirma}
-                onChange={(e) => setConfirma(e.target.value)}
-                className="w-full rounded-lg border border-ma-line px-3 py-2.5 text-sm"
-              />
-              <p className="text-xs text-ma-muted mt-1">
-                Mínimo de 8 caracteres. Não use a data de nascimento.
-              </p>
-            </div>
+
+            <label
+              htmlFor="nova"
+              className="block font-semibold text-[14px] text-[#1d1718] mt-3 mb-1"
+            >
+              Senha nova
+            </label>
+            <input
+              ref={novaRef}
+              id="nova"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={nova}
+              onChange={(e) => setNova(e.target.value)}
+              className={inputClass}
+            />
+
+            <label
+              htmlFor="conf"
+              className="block font-semibold text-[14px] text-[#1d1718] mt-3 mb-1"
+            >
+              Repita a senha nova
+            </label>
+            <input
+              id="conf"
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={confirma}
+              onChange={(e) => setConfirma(e.target.value)}
+              className={inputClass}
+            />
+
+            <p className="text-[13px] text-[#6b6062] mt-[6px] mb-0">
+              Pelo menos 8 caracteres. Não use a data de nascimento.
+            </p>
+
             <button
               type="submit"
               disabled={carregando}
-              className="w-full bg-ma-brand hover:bg-[#a80f0f] text-white font-semibold py-2.5 rounded-lg cursor-pointer disabled:opacity-60"
+              className="w-full mt-[18px] py-3 px-3 border-0 rounded-[10px] bg-[#cc1414] text-white font-bold text-[16px] cursor-pointer disabled:opacity-60"
             >
-              {carregando ? 'Salvando…' : 'Salvar senha'}
+              Salvar senha
             </button>
+
+            <p
+              role="status"
+              className={`min-h-[1.4em] mt-3 mb-0 text-[14px] ${
+                msg.tipo === 'ok' ? 'text-[#1e7a3c]' : 'text-[#b3261e]'
+              }`}
+            >
+              {msg.texto}
+            </p>
+
             {voluntario && (
-              <button
-                type="button"
-                onClick={onCancelarTroca}
-                className="w-full text-sm text-ma-brand underline cursor-pointer"
-              >
-                Voltar ao portal
-              </button>
+              <p className="text-[13px] text-[#6b6062] mt-[6px] mb-0">
+                <button
+                  type="button"
+                  onClick={onCancelarTroca}
+                  className="text-[#cc1414] underline bg-transparent border-0 p-0 cursor-pointer font-normal"
+                >
+                  Voltar ao portal
+                </button>
+              </p>
             )}
           </form>
         )}
-
-        {msg.texto && (
-          <p
-            role="status"
-            className={`mt-4 text-sm text-center font-medium ${
-              msg.tipo === 'ok' ? 'text-emerald-700' : msg.tipo === 'erro' ? 'text-red-700' : 'text-ma-muted'
-            }`}
-          >
-            {msg.texto}
-          </p>
-        )}
-      </div>
+      </main>
     </div>
   );
 }

@@ -27,27 +27,33 @@ export default function Sidebar({
 
   const conteudo = (
     <aside className="w-64 bg-ma-side text-[#e9e3e3] flex flex-col h-full select-none">
-      {/* Cabeçalho da marca */}
-      <div className="p-4 border-b border-white/10 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-md bg-gradient-to-br from-ma-brand to-black text-white font-serif font-bold grid place-items-center">
-            MA
+      {/* Logo oficial do timbre (igual ao index.html) */}
+      <div className="border-b border-white/10">
+        <div className="relative bg-white p-3.5 flex items-center justify-center">
+          <img
+            src="/logo.png"
+            alt="Maximiliano Ataíde, Advocacia Trabalhista Individual e Coletiva"
+            className="h-16 md:h-40 w-full object-contain"
+          />
+          <button
+            type="button"
+            onClick={onFecharMobile}
+            className="md:hidden absolute top-2 right-2 p-1 text-neutral-600 hover:text-black cursor-pointer"
+            aria-label="Fechar menu"
+          >
+            <X size={20} />
+          </button>
+        </div>
+        <div className="px-4 py-3">
+          <div className="font-serif-ma font-bold text-2xl leading-tight text-white">
+            Portal <span className="text-[#ff5a5f]">MA</span>
           </div>
-          <div>
-            <div className="font-bold text-base leading-tight">
-              Portal <span className="text-[#ff5a5f]">MA</span>
-            </div>
-            <div className="text-[11px] text-[#9b9193]">Gestão estratégica</div>
+          <div className="text-xs text-[#9b9193] leading-snug mt-1">
+            Maximiliano Ataíde · Advocacia Individual e Coletiva
+            <br />
+            Gestão estratégica
           </div>
         </div>
-        <button
-          type="button"
-          onClick={onFecharMobile}
-          className="md:hidden p-1 text-[#9b9193] hover:text-white cursor-pointer"
-          aria-label="Fechar menu"
-        >
-          <X size={20} />
-        </button>
       </div>
 
       {/* Barra do usuário */}

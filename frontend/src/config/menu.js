@@ -27,6 +27,8 @@ export const TITULOS_PAGINAS = {
   comercial: ['Funil comercial (Kommo)', 'Leads, etapas e retornos'],
   relatorios: ['Relatórios gerais', 'Execuções e indicadores privados'],
   biblioteca: ['Biblioteca e manuais', 'POPs, Método MA e capacitação'],
+  escritorio: ['Conhecendo o escritório', 'Organograma, funções e fluxogramas'],
+  metodo: ['Método MA', 'Padrões do escritório — Doença ocupacional e Acidente'],
 };
 
 const JURIDICO = new Set(['ceo', 'coord', 'ctr', 'lider', 'adv', 'est']);
@@ -88,11 +90,13 @@ export function montarMenu(perfil, podeAcessos = false) {
     grupos.push({ id: 'adm_grp', titulo: 'Administrativo e Financeiro', itens: adm });
   }
 
-  // 6. Biblioteca (todos)
+  // 6. Biblioteca e Escritório (todos)
   grupos.push({
     id: 'bib_grp',
-    titulo: 'Biblioteca',
+    titulo: 'Biblioteca e Escritório',
     itens: [
+      { id: 'escritorio', label: 'Organograma e Fluxogramas' },
+      { id: 'metodo', label: 'Método MA' },
       { id: 'biblioteca', label: 'POPs, Manuais e Cursos' },
       { id: 'projetos', label: 'Projetos' },
       { id: 'compliance', label: 'Compliance e LGPD' },

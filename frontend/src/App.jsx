@@ -9,6 +9,16 @@ import AcessosPage from './pages/AcessosPage';
 import ProjetosPage from './pages/ProjetosPage';
 import CompliancePage from './pages/CompliancePage';
 import CheckinsPage from './pages/CheckinsPage';
+import EsteiraPage from './pages/EsteiraPage';
+import PainelPrazosPage from './pages/PainelPrazosPage';
+import Plano2027Page from './pages/Plano2027Page';
+import ParceirosPage from './pages/ParceirosPage';
+import RelatoriosPage from './pages/RelatoriosPage';
+import CeoPage from './pages/CeoPage';
+import MeuDiaPage from './pages/MeuDiaPage';
+import ComercialPage from './pages/ComercialPage';
+import BibliotecaPage from './pages/BibliotecaPage';
+import EscritorioPage from './pages/EscritorioPage';
 
 export default function App() {
   const [carregando, setCarregando] = useState(true);
@@ -97,6 +107,16 @@ export default function App() {
 
   function renderConteudo() {
     switch (pagina) {
+      case 'ceo':
+        return <CeoPage onNavegar={setPagina} />;
+      case 'meudia':
+      case 'coord':
+      case 'coordctr':
+        return <MeuDiaPage sessao={sessao} modo={pagina} onNavegar={setPagina} />;
+      case 'comercial':
+        return <ComercialPage onNavegar={setPagina} />;
+      case 'biblioteca':
+        return <BibliotecaPage />;
       case 'acessos':
         return <AcessosPage sessao={sessao} />;
       case 'projetos':
@@ -105,22 +125,24 @@ export default function App() {
         return <CompliancePage sessao={sessao} />;
       case 'checkins':
         return <CheckinsPage sessao={sessao} />;
+      case 'esteira':
+        return <EsteiraPage sessao={sessao} />;
+      case 'painelprazos':
+        return <PainelPrazosPage />;
+      case 'plano2027':
+        return <Plano2027Page sessao={sessao} />;
+      case 'parceiros':
+        return <ParceirosPage sessao={sessao} />;
+      case 'relatorios':
+        return <RelatoriosPage sessao={sessao} />;
+        case 'escritorio':
+  return <EscritorioPage abaInicial="escritorio" />;
+case 'metodo':
+  return <EscritorioPage abaInicial="metodo" />;
       default:
-        return (
-          <section className="rounded-xl border border-ma-line bg-ma-surface p-5 space-y-2">
-            <h2 className="font-semibold text-base">
-              Módulo <code className="text-ma-brand">{pagina}</code> (Etapa 2.3c)
-            </h2>
-            <p className="text-sm text-ma-muted">
-              Já funcionam em tempo real com PostgreSQL: <b>Acessos e senhas</b>, <b>Projetos</b>,{' '}
-              <b>Compliance</b> e <b>Check-ins / Problemas</b>. Use o menu lateral ou aperte{' '}
-              <kbd className="px-1.5 py-0.5 bg-white border border-ma-line rounded text-xs">Ctrl+K</kbd>.
-            </p>
-          </section>
-        );
+        return <MeuDiaPage sessao={sessao} modo="meudia" onNavegar={setPagina} />;
     }
   }
-
   return (
     <div className="min-h-screen flex bg-white text-[#161213]">
       <Sidebar
@@ -159,7 +181,7 @@ export default function App() {
           </div>
         </header>
 
-        <main className="flex-1 p-5 md:p-7 max-w-6xl w-full mx-auto">
+        <main className="flex-1 ma-main p-5 md:p-7 max-w-6xl w-full mx-auto">
           <div className="flex flex-wrap items-end justify-between gap-2 pb-4 mb-6 border-b border-ma-line">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-ma-brand">
@@ -180,6 +202,15 @@ export default function App() {
           </div>
 
           {renderConteudo()}
+
+          <footer className="mt-10 pt-4 border-t border-[var(--line)] text-xs text-ma-muted flex flex-wrap gap-x-5 gap-y-1.5">
+         <span>Maximiliano Ataíde · Advocacia Trabalhista Individual e Coletiva</span>
+         <span>Comercial (clientes novos): +55 75 98166-2442</span>
+         <span>Relacionamento e sucesso do cliente: +55 75 99293-1308</span>
+         <a href="/apresentacao.html" target="_blank" rel="noreferrer" className="text-ma-brand underline ml-auto">
+           Como usar o painel ↗
+         </a>
+       </footer>
         </main>
       </div>
 

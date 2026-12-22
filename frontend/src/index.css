@@ -7,3 +7,220 @@
   --color-ma-line: #e4dddd;
   --color-ma-muted: #6b6264;
 }
+
+:root {
+  --bg: #ffffff;
+  --surface: #f7f5f5;
+  --surface-2: #efebeb;
+  --line: #e4dddd;
+  --fg: #161213;
+  --muted: #6b6264;
+  --brand: #cc1414;
+  --brand-ink: #ffffff;
+  --side: #141012;
+  --side-fg: #e9e3e3;
+  --side-muted: #9b9193;
+  --ok: #1f7a4a;
+  --ok-bg: #e5f3ec;
+  --warn: #a55a00;
+  --warn-bg: #fbf0de;
+  --bad: #b3121b;
+  --bad-bg: #fbe6e7;
+  --info: #2457a5;
+  --info-bg: #e6eefb;
+  --display: "Calluna", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --body: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.font-serif-ma {
+  font-family: var(--display);
+}
+
+/* Marca d'água oficial no fundo do conteúdo */
+.ma-main {
+  position: relative;
+  isolation: isolate;
+}
+.ma-main::before {
+  content: "";
+  position: fixed;
+  left: calc(50% + 120px);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  height: 118vh;
+  aspect-ratio: 486 / 546;
+  background: url("/logo.png") no-repeat center / contain;
+  opacity: 0.06;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (max-width: 768px) {
+  .ma-main::before {
+    left: 50%;
+  }
+}
+
+/* Cartões e microinterações oficiais do Portal MA */
+.ma-card {
+  background: var(--bg);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ma-card:hover {
+  box-shadow: 0 0 0 1px rgba(204, 20, 20, 0.35), 0 10px 28px rgba(204, 20, 20, 0.1);
+}
+
+.ma-tile {
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.ma-tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 0 1px var(--brand), 0 12px 32px rgba(204, 20, 20, 0.22);
+}
+.ma-tile .n {
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  transition: color 0.18s, text-shadow 0.18s;
+}
+.ma-tile:hover .n {
+  color: var(--brand);
+  text-shadow: 0 0 18px rgba(204, 20, 20, 0.35);
+}
+.ma-tile.alert {
+  background: var(--bad-bg);
+}
+.ma-tile.alert .n {
+  color: var(--bad);
+}
+
+/* Hero com borda gradiente + Emblema */
+.ma-hero {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  padding: 18px 20px;
+  border-radius: 16px;
+  color: var(--fg);
+  background:
+    linear-gradient(var(--bg), var(--bg)) padding-box,
+    linear-gradient(135deg, #000, #cc1414) border-box;
+  border: 4px solid transparent;
+}
+.ma-hero .emb {
+  flex: none;
+  width: 148px;
+  aspect-ratio: 482 / 446;
+  background: #fff url("/emblema.png") center / 100% 100% no-repeat;
+  box-shadow: 0 18px 44px rgba(204, 20, 20, 0.28);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+.ma-hero:hover .emb {
+  transform: scale(1.04) rotate(-1.5deg);
+  box-shadow: 0 22px 60px rgba(204, 20, 20, 0.45);
+}
+@media (max-width: 700px) {
+  .ma-hero .emb {
+    width: 82px;
+  }
+}
+
+/* Bloco Ritual da Reunião (15 min) */
+.ma-ritual {
+  background: linear-gradient(120deg, #000 0%, #2a0606 45%, #cc1414 130%);
+  color: #fff;
+  border-radius: 14px;
+  padding: 18px 20px;
+  transition: box-shadow 0.18s ease;
+}
+.ma-ritual:hover {
+  box-shadow: 0 0 50px rgba(204, 20, 20, 0.45);
+}
+
+/* Fluxograma */
+.fx {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.fxp {
+  position: relative;
+  flex: 1 1 200px;
+  max-width: 270px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px 10px 38px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.fxn {
+  position: absolute;
+  left: 10px;
+  top: 10px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #cc1414;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.fxp:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -12px;
+  top: 42%;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+/* Navegação lateral com brilho vermelho oficial */
+.ma-nav-item {
+  transition: background 0.15s, box-shadow 0.15s, padding-left 0.15s;
+}
+.ma-nav-item:hover {
+  box-shadow: inset 3px 0 0 var(--brand), 0 0 22px rgba(204, 20, 20, 0.28);
+  padding-left: 14px;
+}
+.ma-nav-item.ativo {
+  background: rgba(204, 20, 20, 0.22);
+  box-shadow: inset 3px 0 0 #cc1414;
+}
+
+/* Gráficos oficiais */
+.pz path {
+  stroke: var(--bg);
+  stroke-width: 2;
+  transition: transform 0.2s, filter 0.2s;
+  transform-origin: 100px 100px;
+  cursor: pointer;
+}
+.pz path:hover {
+  transform: scale(1.05);
+  filter: brightness(1.12);
+}
