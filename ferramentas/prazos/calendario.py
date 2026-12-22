@@ -13,6 +13,7 @@ Considera:
 Uso para gerar/atualizar fonte/feriados.json (consumido pelo v2.js):
   python ferramentas/prazos/calendario.py
 """
+
 import datetime
 import json
 from functools import lru_cache
@@ -95,9 +96,13 @@ def feriados_ano(ano: int, incluir_recesso: bool = True) -> dict[datetime.date, 
 
     if incluir_recesso:
         for dia in range(1, 21):
-            datas.setdefault(D(ano, 1, dia), "Suspensão de prazos (CPC art. 220 / CLT art. 775-A)")
+            datas.setdefault(
+                D(ano, 1, dia), "Suspensão de prazos (CPC art. 220 / CLT art. 775-A)"
+            )
         for dia in range(20, 32):
-            datas.setdefault(D(ano, 12, dia), "Suspensão de prazos (CPC art. 220 / CLT art. 775-A)")
+            datas.setdefault(
+                D(ano, 12, dia), "Suspensão de prazos (CPC art. 220 / CLT art. 775-A)"
+            )
 
     return datas
 
@@ -163,7 +168,9 @@ def exportar_json(
     lista_anos = anos or (hoje.year - 1, hoje.year, hoje.year + 1)
     todas: dict[str, str] = {}
     for ano in lista_anos:
-        for dt, desc in sorted(feriados_ano(ano, incluir_recesso=incluir_recesso).items()):
+        for dt, desc in sorted(
+            feriados_ano(ano, incluir_recesso=incluir_recesso).items()
+        ):
             todas[dt.isoformat()] = desc
     for dt, desc in sorted(ler_extras().items()):
         todas[dt.isoformat()] = desc
