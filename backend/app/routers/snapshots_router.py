@@ -6,8 +6,9 @@ from psycopg.types.json import Jsonb
 
 from ..auth import PLANO_PERFIS, PRAZOS_PERFIS, exigir_ceo, exigir_usuario, sem_rs
 from ..db import get_conn, registrar_auditoria
-from ..estrategico import PERFIS_AUTORIZADOS, filtrar_painel_estrategico
+from ..estrategico import PERFIS_AUTORIZADOS, coletar_metricas_ao_vivo, filtrar_painel_estrategico
 from ..realtime import notificar_evento
+
 
 router = APIRouter(tags=["snapshots"])
 
@@ -15,7 +16,6 @@ SO_CEO_CHAVES = {
     "pessoas", "mapas", "ceo", "equipe", "avaliacao", "acordos",
     "receita", "perfil", "encaixe", "estrategia-sindical",
 }
-
 
 class SnapshotIn(BaseModel):
     payload: dict[str, Any] | list[Any]
@@ -57,7 +57,7 @@ def gravar_snapshot(chave: str, body: SnapshotIn, u: dict[str, Any] = Depends(ex
             entidade="snapshots_dados",
             entidade_id=chave,
         )
-        
+
         eh_restrito = body.restrito_ceo or (chave in SO_CEO_CHAVES)
         notificar_evento(conn, tipo="snapshot", chave=chave, restrito_ceo=eh_restrito)
     return {"ok": True, "chave": chave}
@@ -95,11 +95,18 @@ def ler_painel_estrategico(u: dict[str, Any] = Depends(exigir_usuario)) -> Any:
         raise HTTPException(status_code=403, detail="só CEO, coordenações e líderes de setor")
     payload = _buscar_snapshot("painel-estrategico")["payload"]
     try:
-        return filtrar_painel_estrategico(
+        resultado = filtrar_painel_estrategico(
             payload,
             perfil=u["perfil"],
             setor_usuario=u.get("setor") or "",
         )
+        with get_conn() as conn:
+            resultado["ao_vivo"] = coletar_metricas_ao_vivo(
+                conn,
+                perfil=u["perfil"],
+                setor_usuario=u.get("setor") or "",
+            )
+        return resultado
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
 
@@ -115,3 +122,4 @@ def ler_snapshot_privado(chave: str, u: dict[str, Any] = Depends(exigir_usuario)
     if row["contem_rs"] and u["perfil"] not in ("ceo", "cfin"):
         return sem_rs(payload)
     return payload
+

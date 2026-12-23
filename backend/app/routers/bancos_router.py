@@ -6,6 +6,7 @@ from psycopg.types.json import Jsonb
 
 from ..auth import exigir_ceo, exigir_usuario
 from ..db import get_conn, registrar_auditoria
+from ..realtime import notificar_evento
 
 router = APIRouter(tags=["bancos"])
 
@@ -251,6 +252,13 @@ def salvar_banco(
             depois=body,
         )
 
+        notificar_evento(
+            conn,
+            tipo=nome,
+            chave=reg_id,
+            setor=str(body.get("setor") or body.get("onde") or ""),
+        )
+
     return {"ok": True, "id": reg_id}
 
 
@@ -331,4 +339,6 @@ def gravar_decisao(body: dict[str, Any], u: dict[str, Any] = Depends(exigir_ceo)
             entidade_id=dec_id,
             depois={"opcao": opcao, "estado": estado},
         )
+        
+        notificar_evento(conn, tipo="decisoes", chave=dec_id, restrito_ceo=True)
     return {"ok": True}

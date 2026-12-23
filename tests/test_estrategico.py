@@ -1,6 +1,7 @@
 import pytest
+import datetime
 
-from backend.app.estrategico import filtrar_painel_estrategico
+from backend.app.estrategico import filtrar_painel_estrategico, agregar_metricas_ao_vivo
 
 AMOSTRA = {
     "gerado_em": "2026-12-23T14:00",
@@ -70,6 +71,52 @@ def test_cfin_ve_financeiro_e_pode_rs_mas_nao_nota_ceo():
     assert [s["id"] for s in res["setores"]] == ["financeiro"]
     assert res["escopo"]["pode_ver_rs"] is True
     assert "nota_ceo" not in res["setores"][0]
+
+def test_metricas_ao_vivo_ceo_agrega_tudo():
+    hoje = datetime.date(2026, 12, 23)
+    projetos = [
+        {"setor": "Execuções", "situacao": "em andamento", "fim": datetime.date(2026, 12, 20)},
+        {"setor": "Comercial", "situacao": "concluído", "fim": datetime.date(2026, 12, 10)},
+        {"setor": "Comercial", "situacao": "em andamento", "fim": datetime.date(2026, 12, 30)},
+    ]
+    checkins = [
+        {"data": hoje, "pessoa": "Matheus", "setor_usuario": "Execuções", "trava": "PJe-Calc travou em R$ 50 mil"},
+        {"data": hoje, "pessoa": "Lara", "setor_usuario": "Controladoria", "trava": "Nenhuma"},
+    ]
+    problemas = [
+        {"pessoa": "Gilberto", "onde": "Comercial", "gravidade": "alta", "texto": "Lead sem retorno", "situacao": "aberto"},
+        {"pessoa": "Matheus", "onde": "Execuções", "gravidade": "média", "texto": "Resolvido", "situacao": "resolvido"},
+    ]
+
+    res = agregar_metricas_ao_vivo(projetos, checkins, problemas, "ceo", hoje=hoje)
+    assert res["projetos_ativos"] == 2
+    assert res["projetos_atrasados"] == 1
+    assert res["checkins_hoje"] == 2
+    assert res["travas_7d"] == 1
+    assert res["problemas_abertos"] == 1
+    assert res["problemas_alta"] == 1
+    assert "R$ 50 mil" in res["ultimas_travas"][0]["trava"]
+
+
+def test_metricas_ao_vivo_lider_filtra_setor_e_mascara_rs():
+    hoje = datetime.date(2026, 12, 23)
+    projetos = [
+        {"setor": "Execuções", "situacao": "em andamento", "fim": datetime.date(2026, 12, 20)},
+        {"setor": "Comercial", "situacao": "em andamento", "fim": datetime.date(2026, 12, 20)},
+    ]
+    checkins = [
+        {"data": hoje, "pessoa": "Matheus", "setor_usuario": "Execuções", "trava": "Alvará de R$ 80 mil travado"},
+        {"data": hoje, "pessoa": "Gilberto", "setor_usuario": "Comercial", "trava": "CRM lento"},
+    ]
+    problemas = [
+        {"pessoa": "Gilberto", "onde": "Comercial", "gravidade": "alta", "texto": "Fora do setor", "situacao": "aberto"},
+    ]
+
+    res = agregar_metricas_ao_vivo(projetos, checkins, problemas, "lider", setor_usuario="Execuções", hoje=hoje)
+    assert res["projetos_ativos"] == 1
+    assert res["problemas_abertos"] == 0
+    assert res["travas_7d"] == 1
+    assert "R$" not in res["ultimas_travas"][0]["trava"]
 
 
 @pytest.mark.parametrize("perfil", ["adv", "est", "colab"])

@@ -102,6 +102,7 @@ export default function EstrategicoPage() {
   const cruzamentos = dados?.cruzamentos || [];
   const funcionarios = dados?.funcionarios || [];
   const escopo = dados?.escopo || {};
+  const aoVivo = dados?.ao_vivo || null;
 
   const resumoKpis = useMemo(() => {
     const totalVencidas = setores.reduce((acc, s) => acc + (s.kpis?.vencidas || 0), 0);
@@ -251,6 +252,89 @@ export default function EstrategicoPage() {
           </div>
         </div>
       </div>
+
+      {/* Pulso operacional ao vivo (PostgreSQL) */}
+      {aoVivo && (
+        <section className="ma-card space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-ma-brand">
+              Pulso operacional ao vivo (banco em tempo real)
+            </div>
+            <span className="text-[11px] text-ma-muted">
+              Consulta direta às {(aoVivo.calculado_em || '').slice(11, 19) || 'agora'}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-center">
+            <div className="rounded-lg p-2.5 bg-[var(--surface)] border border-[var(--line)]">
+              <div className="text-lg font-bold tabular-nums">{aoVivo.projetos_ativos}</div>
+              <div className="text-[11px] text-ma-muted">
+                Projetos ativos
+                {aoVivo.projetos_atrasados > 0 && (
+                  <b className="text-[var(--bad)]"> ({aoVivo.projetos_atrasados} atrasados)</b>
+                )}
+              </div>
+            </div>
+            <div className="rounded-lg p-2.5 bg-[var(--surface)] border border-[var(--line)]">
+              <div
+                className="text-lg font-bold tabular-nums"
+                style={{ color: aoVivo.problemas_alta > 0 ? 'var(--bad)' : 'var(--fg)' }}
+              >
+                {aoVivo.problemas_abertos}
+              </div>
+              <div className="text-[11px] text-ma-muted">
+                Problemas abertos
+                {aoVivo.problemas_alta > 0 && (
+                  <b className="text-[var(--bad)]"> ({aoVivo.problemas_alta} alta)</b>
+                )}
+              </div>
+            </div>
+            <div className="rounded-lg p-2.5 bg-[var(--surface)] border border-[var(--line)]">
+              <div
+                className="text-lg font-bold tabular-nums"
+                style={{ color: aoVivo.travas_7d > 0 ? 'var(--warn)' : 'var(--fg)' }}
+              >
+                {aoVivo.travas_7d}
+              </div>
+              <div className="text-[11px] text-ma-muted">Travas em check-ins (7d)</div>
+            </div>
+            <div className="rounded-lg p-2.5 bg-[var(--surface)] border border-[var(--line)]">
+              <div className="text-lg font-bold tabular-nums">{aoVivo.checkins_hoje}</div>
+              <div className="text-[11px] text-ma-muted">Check-ins hoje</div>
+            </div>
+          </div>
+
+          {(aoVivo.ultimas_travas?.length > 0 || aoVivo.ultimos_problemas?.length > 0) && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
+              {aoVivo.ultimas_travas?.length > 0 && (
+                <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-3 space-y-1.5">
+                  <div className="font-bold text-[var(--warn)]">Últimas travas relatadas</div>
+                  <ul className="space-y-1">
+                    {aoVivo.ultimas_travas.map((t, i) => (
+                      <li key={i}>
+                        <b>{t.pessoa}</b>
+                        {t.setor ? ` (${t.setor})` : ''}: {t.trava}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {aoVivo.ultimos_problemas?.length > 0 && (
+                <div className="rounded-lg bg-[var(--surface)] border border-[var(--line)] p-3 space-y-1.5">
+                  <div className="font-bold text-[var(--bad)]">Problemas abertos recentes</div>
+                  <ul className="space-y-1">
+                    {aoVivo.ultimos_problemas.map((p, i) => (
+                      <li key={i}>
+                        <b>{p.onde || p.pessoa}</b> [{p.gravidade}]: {p.texto}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Barra de abas + filtro global por setor */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
