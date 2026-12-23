@@ -4,9 +4,10 @@ import unicodedata
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, Field
 
-from ..auth import JURIDICO, SENIOR, eh_ctr, exigir_usuario
+from ..auth import JURIDICO, SENIOR, eh_ctr, exigir_ceo_ou_automacao, exigir_usuario
 from ..db import get_conn, registrar_auditoria
 from ..realtime import notificar_evento
 
@@ -44,6 +45,20 @@ class ProtocoloIn(BaseModel):
     numero: str = ""
     obs: str = ""
 
+class EsteiraEventoIn(BaseModel):
+    acao: str
+    arquivo: str
+    pasta: str = ""
+    raiz: str = ""
+    processo: str = ""
+    sufixo: str = ""
+    de_arquivo: str = ""
+    quem: str = ""
+    perfil: str = ""
+    hash_sha256: str = ""
+    erros: list[str] = Field(default_factory=list)
+    pessoa_destino: str = ""
+    motivo: str = ""
 
 @router.get("/privado/banco/esteira.json")
 def listar_eventos_esteira(u: dict[str, Any] = Depends(exigir_usuario)) -> list[dict[str, Any]]:
@@ -185,3 +200,94 @@ def registrar_protocolo(body: ProtocoloIn, u: dict[str, Any] = Depends(exigir_us
         )
         notificar_evento(conn, tipo="protocolos", chave=str(row["id"]), setor="Prazos")
     return {"ok": True, "msg": f"Protocolo registrado no portal ({dd:%d/%m}), por {u['nome']}."}
+
+def normalizar_evento_esteira(
+    body: EsteiraEventoIn,
+    *,
+    quem_padrao: str,
+    perfil_padrao: str,
+) -> dict[str, Any]:
+    acao = re.sub(r"\s+", "_", body.acao.strip().lower())[:40]
+    arq = unicodedata.normalize("NFC", body.arquivo.strip())[:300]
+    if not acao or not arq:
+        raise ValueError("Informe 'acao' e 'arquivo' para registrar o evento da esteira.")
+
+    pasta = unicodedata.normalize("NFC", body.pasta.strip())[:300]
+    raiz_informada = unicodedata.normalize("NFC", body.raiz.strip())[:300]
+    raiz = raiz_informada or re.sub(r"\.[^./\\]+$", "", arq)
+    proc = body.processo.strip()[:60] or _extrair_processo(f"{raiz} {arq} {pasta}")
+    erros = [str(e).strip()[:300] for e in (body.erros or []) if str(e).strip()][:20]
+
+    return {
+        "acao": acao,
+        "arquivo": arq,
+        "pasta": pasta,
+        "raiz": raiz,
+        "processo": proc,
+        "sufixo": body.sufixo.strip()[:40],
+        "de_arquivo": unicodedata.normalize("NFC", body.de_arquivo.strip())[:300],
+        "quem": (body.quem.strip() or quem_padrao)[:120],
+        "perfil": (body.perfil.strip() or perfil_padrao)[:40],
+        "hash_sha256": body.hash_sha256.strip()[:128],
+        "erros": erros,
+        "pessoa_destino": body.pessoa_destino.strip()[:120],
+        "motivo": re.sub(r"\s+", " ", body.motivo).strip()[:500],
+    }
+
+
+@router.post("/api/esteira/evento")
+def registrar_evento_esteira(
+    body: EsteiraEventoIn,
+    u: dict[str, Any] = Depends(exigir_ceo_ou_automacao),
+) -> dict[str, Any]:
+    """Webhook autenticado (X-API-Key ou CEO) para a automacao registrar movimentacoes em tempo real."""
+    try:
+        ev = normalizar_evento_esteira(
+            body,
+            quem_padrao=u["nome"],
+            perfil_padrao="automacao" if u.get("automacao") else u["perfil"],
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    with get_conn() as conn:
+        row = conn.execute(
+            """
+            INSERT INTO esteira_eventos (
+                acao, arquivo, pasta, raiz, processo, sufixo, de_arquivo,
+                quem, perfil, usuario_id, hash_sha256, erros, pessoa_destino, motivo
+            )
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+            RETURNING id
+            """,
+            (
+                ev["acao"],
+                ev["arquivo"],
+                ev["pasta"],
+                ev["raiz"],
+                ev["processo"],
+                ev["sufixo"],
+                ev["de_arquivo"],
+                ev["quem"],
+                ev["perfil"],
+                u.get("id"),
+                ev["hash_sha256"],
+                Jsonb(ev["erros"]),
+                ev["pessoa_destino"],
+                ev["motivo"],
+            ),
+        ).fetchone()
+        registrar_auditoria(
+            conn,
+            usuario_id=u.get("id"),
+            quem_nome=ev["quem"],
+            acao=f"esteira:{ev['acao']}",
+            entidade="esteira_eventos",
+            entidade_id=str(row["id"]),
+            alvo=ev["arquivo"],
+            detalhe=ev["pasta"] or ev["motivo"],
+            depois={"acao": ev["acao"], "pasta": ev["pasta"], "processo": ev["processo"]},
+        )
+        notificar_evento(conn, tipo="esteira", chave=str(row["id"]), setor="Prazos")
+
+    return {"ok": True, "id": row["id"], "processo": ev["processo"]}
