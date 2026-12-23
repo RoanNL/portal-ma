@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from psycopg.types.json import Jsonb
 
-from ..auth import PLANO_PERFIS, PRAZOS_PERFIS, exigir_ceo, exigir_usuario, sem_rs
+from ..auth import PLANO_PERFIS, PRAZOS_PERFIS, exigir_ceo_ou_automacao, exigir_usuario, sem_rs
 from ..db import get_conn, registrar_auditoria
 from ..estrategico import PERFIS_AUTORIZADOS, coletar_metricas_ao_vivo, filtrar_painel_estrategico
 from ..realtime import notificar_evento
@@ -33,7 +33,7 @@ def _buscar_snapshot(chave: str) -> dict[str, Any]:
 
 
 @router.put("/api/snapshots/{chave}")
-def gravar_snapshot(chave: str, body: SnapshotIn, u: dict[str, Any] = Depends(exigir_ceo)) -> dict[str, Any]:
+def gravar_snapshot(chave: str, body: SnapshotIn, u: dict[str, Any] = Depends(exigir_ceo_ou_automacao)) -> dict[str, Any]:
     """Permite ao CEO ou job autenticado atualizar um snapshot JSONB no Postgres."""
     with get_conn() as conn:
         conn.execute(

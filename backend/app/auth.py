@@ -5,11 +5,12 @@ import re
 import secrets
 from typing import Any
 
-from fastapi import Cookie, HTTPException, status
+from fastapi import Cookie, Header, HTTPException, status
 import psycopg
 
 from .config import settings
 from .db import get_conn
+from .security import validar_api_key
 
 ITER = 200_000
 MAX_ERROS = 5
@@ -158,3 +159,22 @@ def exigir_acessos(ma_sessao: str | None = Cookie(default=None, alias=COOKIE_NAM
     if not u["acessos"]:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="só o CEO e o Administrativo")
     return u
+
+def exigir_ceo_ou_automacao(
+    ma_sessao: str | None = Cookie(default=None, alias=COOKIE_NAME),
+    x_api_key: str | None = Header(default=None, alias="X-API-Key"),
+) -> dict[str, Any]:
+    if x_api_key is not None:
+        if validar_api_key(x_api_key, settings.automation_api_key):
+            return {
+                "id": None,
+                "nome": "Automação (API Key)",
+                "email": "automacao@sistema.local",
+                "perfil": "ceo",
+                "setor": "",
+                "acessos": False,
+                "trocar": False,
+                "automacao": True,
+            }
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="X-API-Key inválida")
+    return exigir_ceo(ma_sessao)

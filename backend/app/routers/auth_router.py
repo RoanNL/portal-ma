@@ -1,7 +1,14 @@
+import hmac
+import json
 import re
+import secrets
 from typing import Any
+import urllib.error
+import urllib.parse
+import urllib.request
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
 from ..auth import (
@@ -23,7 +30,12 @@ from ..auth import (
 )
 from ..config import settings
 from ..db import get_conn, registrar_auditoria
+from ..security import extrair_ip_cliente, limiter_login, limiter_troca_senha
 
+OAUTH_STATE_COOKIE = "ma_oauth_state"
+GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth"
+GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo"
 router = APIRouter(tags=["auth"])
 
 
@@ -42,17 +54,36 @@ class AcaoAcessoIn(BaseModel):
     email: str
     perfil: str | None = None
 
+def _checar_rate_limit(limiter: Any, request: Request, prefixo: str) -> None:
+    ip = extrair_ip_cliente(request)
+    permitido, retry_after = limiter.verificar(f"{prefixo}:{ip}")
+    if not permitido:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Muitas tentativas seguidas. Aguarde {retry_after} segundos e tente novamente.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+
+def _google_sso_ativo() -> bool:
+    return bool(
+        settings.auth_google_enabled
+        and settings.google_client_id.strip()
+        and settings.google_client_secret.strip()
+    )
+
 
 @router.get("/auth/config")
 def auth_config() -> dict[str, Any]:
     return {
-        "google_sso": settings.auth_google_enabled,
-        "dominios_permitidos": [d.strip() for d in settings.google_allowed_domains.split(",") if d.strip()],
+        "google_sso": _google_sso_ativo(),
+        "dominios_permitidos": settings.google_domains_list,
     }
 
 
 @router.post("/entrar")
-def entrar(body: LoginIn, response: Response) -> dict[str, Any]:
+def entrar(body: LoginIn, request: Request, response: Response) -> dict[str, Any]:
+    _checar_rate_limit(limiter_login, request, "login")
     erro_padrao = "E-mail ou senha não conferem. Depois de 5 erros, o acesso é bloqueado."
     email = norm_email(body.email)
 
@@ -174,8 +205,10 @@ def sessao_atual(u: dict[str, Any] = Depends(exigir_sessao_qualquer)) -> dict[st
 @router.post("/trocar-senha")
 def trocar_senha(
     body: TrocarSenhaIn,
+    request: Request,
     u: dict[str, Any] = Depends(exigir_sessao_qualquer),
 ) -> dict[str, Any]:
+    _checar_rate_limit(limiter_troca_senha, request, "senha")
     with get_conn() as conn:
         db_u = conn.execute("SELECT * FROM usuarios WHERE id = %s FOR UPDATE", (u["id"],)).fetchone()
         if not db_u:
@@ -326,3 +359,151 @@ def gerir_acesso(
         )
 
     return {"ok": True, "msg": msg}
+
+def _montar_redirect_uri(request: Request) -> str:
+    if settings.google_redirect_uri.strip():
+        return settings.google_redirect_uri.strip()
+    proto = (request.headers.get("x-forwarded-proto") or request.url.scheme or "https").split(",")[0].strip()
+    host = (request.headers.get("x-forwarded-host") or request.headers.get("host") or request.url.netloc).split(",")[0].strip()
+    return f"{proto}://{host}/auth/google/callback"
+
+
+def _trocar_codigo_google(code: str, redirect_uri: str) -> dict[str, Any]:
+    form = urllib.parse.urlencode(
+        {
+            "code": code,
+            "client_id": settings.google_client_id.strip(),
+            "client_secret": settings.google_client_secret.strip(),
+            "redirect_uri": redirect_uri,
+            "grant_type": "authorization_code",
+        }
+    ).encode("utf-8")
+    req_token = urllib.request.Request(
+        GOOGLE_TOKEN_URL,
+        data=form,
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req_token, timeout=10) as resp:
+        tokens = json.loads(resp.read().decode("utf-8"))
+
+    access_token = tokens.get("access_token")
+    if not access_token:
+        raise ValueError("token_ausente")
+
+    req_info = urllib.request.Request(
+        GOOGLE_USERINFO_URL,
+        headers={"Authorization": f"Bearer {access_token}"},
+        method="GET",
+    )
+    with urllib.request.urlopen(req_info, timeout=10) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def validar_identidade_google(info: dict[str, Any], dominios_permitidos: list[str]) -> str:
+    """Valida e-mail verificado e dominio corporativo do Google Workspace."""
+    if info.get("email_verified") is not True:
+        raise ValueError("email_nao_verificado")
+    email = norm_email(info.get("email"))
+    if "@" not in email:
+        raise ValueError("email_invalido")
+    dominio = email.rsplit("@", 1)[1]
+    permitidos = {d.strip().lower() for d in dominios_permitidos if d.strip()}
+    if permitidos and dominio not in permitidos:
+        raise ValueError("dominio_nao_permitido")
+    return email
+
+
+def _redirecionar_erro_sso(codigo: str) -> RedirectResponse:
+    resp = RedirectResponse(url=f"/?erro_sso={urllib.parse.quote(codigo)}", status_code=302)
+    resp.delete_cookie(key=OAUTH_STATE_COOKIE, path="/auth/google")
+    return resp
+
+
+@router.get("/auth/google/login")
+def google_login(request: Request) -> RedirectResponse:
+    if not _google_sso_ativo():
+        raise HTTPException(status_code=503, detail="Login com Google não está ativado neste ambiente.")
+
+    state = secrets.token_urlsafe(32)
+    params = urllib.parse.urlencode(
+        {
+            "client_id": settings.google_client_id.strip(),
+            "redirect_uri": _montar_redirect_uri(request),
+            "response_type": "code",
+            "scope": "openid email profile",
+            "state": state,
+            "prompt": "select_account",
+        }
+    )
+    resp = RedirectResponse(url=f"{GOOGLE_AUTH_URL}?{params}", status_code=302)
+    resp.set_cookie(
+        key=OAUTH_STATE_COOKIE,
+        value=state,
+        httponly=True,
+        samesite="lax",
+        secure=settings.cookie_secure,
+        path="/auth/google",
+        max_age=600,
+    )
+    return resp
+
+
+@router.get("/auth/google/callback")
+def google_callback(
+    request: Request,
+    code: str = "",
+    state: str = "",
+    error: str = "",
+    oauth_state: str | None = Cookie(default=None, alias=OAUTH_STATE_COOKIE),
+) -> RedirectResponse:
+    if not _google_sso_ativo():
+        raise HTTPException(status_code=503, detail="Login com Google não está ativado neste ambiente.")
+    if error or not code or not state or not oauth_state:
+        return _redirecionar_erro_sso("estado_invalido")
+    if not hmac.compare_digest(state, oauth_state):
+        return _redirecionar_erro_sso("estado_invalido")
+
+    try:
+        info = _trocar_codigo_google(code, _montar_redirect_uri(request))
+        email = validar_identidade_google(info, settings.google_domains_list)
+    except ValueError as exc:
+        return _redirecionar_erro_sso(str(exc))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
+        return _redirecionar_erro_sso("falha_google")
+
+    with get_conn() as conn:
+        u = conn.execute("SELECT * FROM usuarios WHERE LOWER(email) = %s FOR UPDATE", (email,)).fetchone()
+        if not u:
+            return _redirecionar_erro_sso("nao_cadastrado")
+        if u["bloqueado"]:
+            return _redirecionar_erro_sso("bloqueado")
+
+        conn.execute(
+            "UPDATE usuarios SET erros = 0, ultimo_acesso = NOW(), atualizado_em = NOW() WHERE id = %s",
+            (u["id"],),
+        )
+        token = criar_sessao(conn, u["id"], precisa_trocar=False)
+        registrar_auditoria(
+            conn,
+            usuario_id=u["id"],
+            quem_nome=u["nome"],
+            acao="entrou via Google SSO",
+            entidade="usuarios",
+            entidade_id=str(u["id"]),
+            alvo=u["email"],
+            detalhe=f"domínio {email.rsplit('@', 1)[1]}",
+        )
+
+    resp = RedirectResponse(url="/", status_code=302)
+    resp.delete_cookie(key=OAUTH_STATE_COOKIE, path="/auth/google")
+    resp.set_cookie(
+        key=COOKIE_NAME,
+        value=token,
+        httponly=True,
+        samesite="strict",
+        secure=settings.cookie_secure,
+        path="/",
+        max_age=settings.session_hours * 3600,
+    )
+    return resp
