@@ -20,6 +20,8 @@ import ComercialPage from './pages/ComercialPage';
 import BibliotecaPage from './pages/BibliotecaPage';
 import EscritorioPage from './pages/EscritorioPage';
 import EstrategicoPage from './pages/EstrategicoPage';
+import MarketingPage from './pages/MarketingPage';
+import FinanceiroPage from './pages/FinanceiroPage';
 
 export default function App() {
   const [carregando, setCarregando] = useState(true);
@@ -140,6 +142,10 @@ export default function App() {
         return <ParceirosPage sessao={sessao} />;
       case 'relatorios':
         return <RelatoriosPage sessao={sessao} />;
+      case 'marketing':
+        return <MarketingPage />;
+      case 'financeiro':
+        return <FinanceiroPage sessao={sessao} onNavegar={setPagina} />;
       case 'escritorio':
         return <EscritorioPage key="escritorio" modo="escritorio" />;
       case 'estrategico':

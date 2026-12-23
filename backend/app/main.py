@@ -10,7 +10,16 @@ from fastapi.staticfiles import StaticFiles
 from .config import ROOT_DIR, settings
 from .db import get_conn
 from .realtime import broker
-from .routers import auth_router, bancos_router, esteira_router, realtime_router, snapshots_router
+from .routers import (
+    auth_router,
+    bancos_router,
+    esteira_router,
+    operacao_router,
+    realtime_router,
+    snapshots_router,
+)
+
+
 
 
 @asynccontextmanager
@@ -73,6 +82,7 @@ app.include_router(esteira_router.router)
 app.include_router(bancos_router.router)
 app.include_router(snapshots_router.router)
 app.include_router(realtime_router.router)
+app.include_router(operacao_router.router)
 
 # Servir SPA buildado em produção (quando frontend/dist existir)
 DIST_DIR = (ROOT_DIR / "frontend" / "dist").resolve()

@@ -25,8 +25,10 @@ export const TITULOS_PAGINAS = {
   parceiros: ['Banco de parceiros', 'Parceiros por especialidade e encaminhamentos'],
   checkins: ['Check-ins e problemas', 'Registro diário do Scrum e relatos de automação'],
   estrategico: ['Painel Estratégico', 'Cruzamentos, análise de setores e desempenho da equipe'],
-  comercial: ['Funil comercial (Kommo)', 'Leads, etapas e retornos'],
+  comercial: ['Comercial', 'Operação, validações e funil (Kommo)'],
   relatorios: ['Relatórios gerais', 'Execuções e indicadores privados'],
+  marketing: ['Marketing', 'Tarefas, temas, criativos e fila de validação'],
+  financeiro: ['Administrativo e Financeiro', 'Aprovações, pagamentos, rotinas e automação'],
   biblioteca: ['Biblioteca e manuais', 'POPs, Método MA e capacitação'],
   escritorio: ['Conhecendo o escritório', 'Organograma, funções e fluxogramas'],
   metodo: ['Método MA', 'Padrões do escritório — Doença ocupacional e Acidente'],
@@ -90,30 +92,29 @@ export function montarMenu(perfil, podeAcessos = false) {
     addGrupo('operacao_grp', 'Operação jurídica', op);
   }
 
-  // 3. Comercial
-  if (['ceo', 'ccom'].includes(perfil)) {
+  // 3. Marketing
+  if (['ceo', 'coord', 'cmkt'].includes(perfil)) {
+    addGrupo('marketing_grp', 'Marketing', [
+      { id: 'marketing', label: 'Tarefas e Criativos' },
+    ]);
+  }
+
+  // 4. Comercial
+  if (['ceo', 'coord', 'ccom'].includes(perfil)) {
     addGrupo('comercial_grp', 'Comercial', [
-      { id: 'comercial', label: 'Funil (Kommo)' },
+      { id: 'comercial', label: 'Operação e Funil' },
       { id: 'parceiros', label: 'Banco de parceiros' },
     ]);
   }
 
-  // 4. Administrativo e Financeiro (quando não é CEO, pois o CEO já vê Relatórios e Acessos no topo)
-  if (perfil === 'cfin') {
-    const adm = [{ id: 'relatorios', label: 'Relatórios financeiros' }];
-    if (podeAcessos) adm.push({ id: 'acessos', label: 'Acessos e senhas' });
+  // 5. Administrativo e Financeiro
+  if (['ceo', 'cfin'].includes(perfil)) {
+    const adm = [{ id: 'financeiro', label: 'Operação e Aprovações' }];
+    if (perfil === 'cfin') {
+      adm.push({ id: 'relatorios', label: 'Relatórios financeiros' });
+      if (podeAcessos) adm.push({ id: 'acessos', label: 'Acessos e senhas' });
+    }
     addGrupo('adm_grp', 'Administrativo e Financeiro', adm);
   }
-
-  // 5. Biblioteca e Escritório (sem repetir Projetos/Compliance para o CEO)
-  const bib = [
-    { id: 'escritorio', label: 'Organograma e Fluxogramas' },
-    { id: 'metodo', label: 'Método MA' },
-    { id: 'biblioteca', label: 'POPs, Manuais e Cursos' },
-    { id: 'projetos', label: 'Projetos' },
-    { id: 'compliance', label: 'Compliance e LGPD' },
-  ];
-  addGrupo('bib_grp', 'Escritório e Biblioteca', bib);
-
   return grupos;
 }
