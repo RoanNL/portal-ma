@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiFetch } from '../api';
+import { useRealtime } from '../hooks/useRealtime';
 
 const SAUDE_STYLE = {
   ok: { label: 'Saudável', bg: 'var(--ok-bg)', color: 'var(--ok)' },
@@ -25,6 +26,21 @@ const VISAO_LABEL = {
   setor: 'Visão estratégica do setor',
 };
 
+const EVENTOS_ESTRATEGICO = new Set([
+  'estrategico',
+  'projetos',
+  'checkins',
+  'problemas',
+  'esteira',
+]);
+
+const STATUS_RT = {
+  conectado: { label: 'Ao vivo', dot: 'var(--ok)', bg: 'var(--ok-bg)', color: 'var(--ok)' },
+  conectando: { label: 'Conectando…', dot: 'var(--warn)', bg: 'var(--warn-bg)', color: 'var(--warn)' },
+  reconectando: { label: 'Reconectando…', dot: 'var(--warn)', bg: 'var(--warn-bg)', color: 'var(--warn)' },
+  desconectado: { label: 'Offline', dot: 'var(--muted)', bg: 'var(--surface-2)', color: 'var(--muted)' },
+};
+
 function BarraProgresso({ valor, cor = 'var(--brand)' }) {
   const pct = Math.max(0, Math.min(100, Number(valor) || 0));
   return (
@@ -41,6 +57,7 @@ export default function EstrategicoPage() {
   const [dados, setDados] = useState(null);
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(true);
+  const [atualizando, setAtualizando] = useState(false);
 
   const [aba, setAba] = useState('cruzamentos');
   const [filtroSetor, setFiltroSetor] = useState('todos');
@@ -49,24 +66,37 @@ export default function EstrategicoPage() {
   const [ordemPessoa, setOrdemPessoa] = useState('vencidas');
   const [pessoaAberta, setPessoaAberta] = useState(null);
 
-  useEffect(() => {
-    let ativo = true;
-    setCarregando(true);
-    setErro('');
-    apiFetch('/privado/painel-estrategico.json')
-      .then((res) => {
-        if (ativo) setDados(res);
-      })
-      .catch((err) => {
-        if (ativo) setErro(err.message || 'Não foi possível carregar o Painel Estratégico.');
-      })
-      .finally(() => {
-        if (ativo) setCarregando(false);
-      });
-    return () => {
-      ativo = false;
-    };
+  const carregar = useCallback(async (silencioso = false) => {
+    if (silencioso) {
+      setAtualizando(true);
+    } else {
+      setCarregando(true);
+      setErro('');
+    }
+    try {
+      const res = await apiFetch('/privado/painel-estrategico.json');
+      setDados(res);
+      setErro('');
+    } catch (err) {
+      if (!silencioso) {
+        setErro(err.message || 'Não foi possível carregar o Painel Estratégico.');
+      }
+    } finally {
+      setCarregando(false);
+      setAtualizando(false);
+    }
   }, []);
+
+  useEffect(() => {
+    carregar(false);
+  }, [carregar]);
+
+  const { status: statusRealtime } = useRealtime((ev) => {
+    const ehSnapshot = ev.tipo === 'snapshot' && ev.chave === 'painel-estrategico';
+    if (ehSnapshot || EVENTOS_ESTRATEGICO.has(ev.tipo)) {
+      carregar(true);
+    }
+  });
 
   const setores = dados?.setores || [];
   const cruzamentos = dados?.cruzamentos || [];
@@ -143,11 +173,37 @@ export default function EstrategicoPage() {
               Indicadores em R$ liberados
             </span>
           )}
+          {(() => {
+            const st = STATUS_RT[statusRealtime] || STATUS_RT.desconectado;
+            return (
+              <span
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold"
+                style={{ background: st.bg, color: st.color }}
+              >
+                <span
+                  className="w-2 h-2 rounded-full inline-block"
+                  style={{ background: st.dot }}
+                />
+                {atualizando ? 'Atualizando…' : st.label}
+              </span>
+            );
+          })()}
         </div>
-        <span>
-          {dados.fonte}
-          {dados.gerado_em ? ` · Atualizado em ${dados.gerado_em.replace('T', ' ')}` : ''}
-        </span>
+
+        <div className="flex items-center gap-2">
+          <span>
+            {dados.fonte}
+            {dados.gerado_em ? ` · Atualizado em ${dados.gerado_em.replace('T', ' ')}` : ''}
+          </span>
+          <button
+            type="button"
+            onClick={() => carregar(true)}
+            disabled={atualizando}
+            className="px-2.5 py-1 rounded-md border border-[var(--line)] bg-white text-[var(--fg)] font-semibold cursor-pointer hover:border-ma-brand disabled:opacity-50"
+          >
+            Atualizar
+          </button>
+        </div>
       </div>
 
       {/* Resumo executivo + bloco exclusivo do CEO */}

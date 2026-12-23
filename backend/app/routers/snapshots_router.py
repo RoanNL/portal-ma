@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 from ..auth import PLANO_PERFIS, PRAZOS_PERFIS, exigir_ceo, exigir_usuario, sem_rs
 from ..db import get_conn, registrar_auditoria
 from ..estrategico import PERFIS_AUTORIZADOS, filtrar_painel_estrategico
+from ..realtime import notificar_evento
 
 router = APIRouter(tags=["snapshots"])
 
@@ -56,6 +57,9 @@ def gravar_snapshot(chave: str, body: SnapshotIn, u: dict[str, Any] = Depends(ex
             entidade="snapshots_dados",
             entidade_id=chave,
         )
+        
+        eh_restrito = body.restrito_ceo or (chave in SO_CEO_CHAVES)
+        notificar_evento(conn, tipo="snapshot", chave=chave, restrito_ceo=eh_restrito)
     return {"ok": True, "chave": chave}
 
 
