@@ -19,6 +19,7 @@ import MeuDiaPage from './pages/MeuDiaPage';
 import ComercialPage from './pages/ComercialPage';
 import BibliotecaPage from './pages/BibliotecaPage';
 import EscritorioPage from './pages/EscritorioPage';
+import EstrategicoPage from './pages/EstrategicoPage';
 
 export default function App() {
   const [carregando, setCarregando] = useState(true);
@@ -137,6 +138,8 @@ export default function App() {
         return <RelatoriosPage sessao={sessao} />;
       case 'escritorio':
         return <EscritorioPage key="escritorio" modo="escritorio" />;
+      case 'estrategico':
+        return <EstrategicoPage />;
       case 'metodo':
         return <EscritorioPage key="metodo" modo="metodo" />;
       default:

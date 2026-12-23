@@ -6,6 +6,7 @@ from psycopg.types.json import Jsonb
 
 from ..auth import PLANO_PERFIS, PRAZOS_PERFIS, exigir_ceo, exigir_usuario, sem_rs
 from ..db import get_conn, registrar_auditoria
+from ..estrategico import PERFIS_AUTORIZADOS, filtrar_painel_estrategico
 
 router = APIRouter(tags=["snapshots"])
 
@@ -83,6 +84,20 @@ def ler_plano2027(u: dict[str, Any] = Depends(exigir_usuario)) -> Any:
 def ler_relatorios(u: dict[str, Any] = Depends(exigir_usuario)) -> Any:
     d = _buscar_snapshot("relatorios")["payload"]
     return d if u["perfil"] in ("ceo", "cfin") else sem_rs(d)
+
+@router.get("/privado/painel-estrategico.json")
+def ler_painel_estrategico(u: dict[str, Any] = Depends(exigir_usuario)) -> Any:
+    if u["perfil"] not in PERFIS_AUTORIZADOS:
+        raise HTTPException(status_code=403, detail="só CEO, coordenações e líderes de setor")
+    payload = _buscar_snapshot("painel-estrategico")["payload"]
+    try:
+        return filtrar_painel_estrategico(
+            payload,
+            perfil=u["perfil"],
+            setor_usuario=u.get("setor") or "",
+        )
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
 
 
 @router.get("/privado/{chave}.json")

@@ -12,8 +12,9 @@ import pytest
 
 PORTAL_ROOT = Path(__file__).resolve().parents[1]
 ABRIR_DIR = PORTAL_ROOT / "ferramentas" / "abrir"
-if str(ABRIR_DIR) not in sys.path:
-    sys.path.insert(0, str(ABRIR_DIR))
+for pasta in (PORTAL_ROOT, ABRIR_DIR):
+    if str(pasta) not in sys.path:
+        sys.path.insert(0, str(pasta))
 
 os.environ["ESTEIRA_SEM_WORD"] = "1"
 
