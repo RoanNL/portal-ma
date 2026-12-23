@@ -38,73 +38,82 @@ const PLANO = new Set(['ceo', 'coord', 'ctr', 'cfin', 'ccom', 'cmkt', 'lider']);
 
 export function montarMenu(perfil, podeAcessos = false) {
   const grupos = [];
+  const vistos = new Set();
 
-  // 1. Meu dia
-  const meuDia = [];
-  if (perfil === 'ceo') meuDia.push({ id: 'ceo', label: 'Roteiro de hoje' });
-  if (perfil === 'coord') meuDia.push({ id: 'coord', label: 'Roteiro da coordenação' });
-  if (perfil === 'ctr') meuDia.push({ id: 'coordctr', label: 'Roteiro Controladoria' });
-  meuDia.push({ id: 'meudia', label: 'Meu dia' });
-  meuDia.push({ id: 'checkins', label: 'Check-ins e relatos' });
-  if (PLANO.has(perfil) && perfil !== 'ceo') {
-    meuDia.push({ id: 'plano2027', label: 'Plano 2027: metas' });
-    meuDia.push({ id: 'estrategico', label: 'Painel Estratégico' });
-  }
-  grupos.push({ id: 'meudia_grp', titulo: 'Meu dia', itens: meuDia });
+  const addGrupo = (id, titulo, itens) => {
+    const unicos = itens.filter((item) => {
+      if (vistos.has(item.id)) return false;
+      vistos.add(item.id);
+      return true;
+    });
+    if (unicos.length > 0) {
+      grupos.push({ id, titulo, itens: unicos });
+    }
+  };
 
-  // 2. CEO
+  // 1. Gestão e Estratégia (CEO) ou Rotina inicial (demais perfis)
   if (perfil === 'ceo') {
-    const itensCeo = [
+    const gestaoCeo = [
+      { id: 'ceo', label: 'Roteiro de hoje' },
       { id: 'estrategico', label: 'Painel Estratégico' },
-      { id: 'plano2027', label: 'Plano 2027 (CEO)' },
+      { id: 'plano2027', label: 'Plano 2027' },
       { id: 'relatorios', label: 'Relatórios gerais' },
-      { id: 'projetos', label: 'Projetos' },
-      { id: 'compliance', label: 'Compliance' },
     ];
-    if (podeAcessos) itensCeo.push({ id: 'acessos', label: 'Acessos e senhas' });
-    grupos.push({ id: 'ceo_grp', titulo: 'CEO e Gestão', itens: itensCeo });
+    if (podeAcessos) gestaoCeo.push({ id: 'acessos', label: 'Acessos e senhas' });
+    addGrupo('ceo_grp', 'CEO e Gestão', gestaoCeo);
+
+    addGrupo('rotina_grp', 'Rotina e Equipe', [
+      { id: 'meudia', label: 'Meu dia' },
+      { id: 'checkins', label: 'Check-ins e relatos' },
+      { id: 'projetos', label: 'Projetos' },
+      { id: 'compliance', label: 'Compliance e LGPD' },
+    ]);
+  } else {
+    const meuDia = [];
+    if (perfil === 'coord') meuDia.push({ id: 'coord', label: 'Roteiro da coordenação' });
+    if (perfil === 'ctr') meuDia.push({ id: 'coordctr', label: 'Roteiro Controladoria' });
+    meuDia.push({ id: 'meudia', label: 'Meu dia' });
+    meuDia.push({ id: 'checkins', label: 'Check-ins e relatos' });
+    if (PLANO.has(perfil)) {
+      meuDia.push({ id: 'estrategico', label: 'Painel Estratégico' });
+      meuDia.push({ id: 'plano2027', label: 'Plano 2027: metas' });
+    }
+    addGrupo('meudia_grp', 'Meu dia', meuDia);
   }
 
-  // 3. Operação jurídica
+  // 2. Operação jurídica
   if (JURIDICO.has(perfil)) {
     const op = [];
     if (PRAZOS.has(perfil)) op.push({ id: 'painelprazos', label: 'Painel de prazos' });
     op.push({ id: 'esteira', label: 'Esteira de peças' });
-    if (perfil !== 'est') op.push({ id: 'relatorios', label: 'Relatórios' });
-    grupos.push({ id: 'operacao_grp', titulo: 'Operação jurídica', itens: op });
+    if (perfil !== 'est' && perfil !== 'ceo') op.push({ id: 'relatorios', label: 'Relatórios' });
+    addGrupo('operacao_grp', 'Operação jurídica', op);
   }
 
-  // 4. Comercial
+  // 3. Comercial
   if (['ceo', 'ccom'].includes(perfil)) {
-    grupos.push({
-      id: 'comercial_grp',
-      titulo: 'Comercial',
-      itens: [
-        { id: 'comercial', label: 'Funil (Kommo)' },
-        { id: 'parceiros', label: 'Banco de parceiros' },
-      ],
-    });
+    addGrupo('comercial_grp', 'Comercial', [
+      { id: 'comercial', label: 'Funil (Kommo)' },
+      { id: 'parceiros', label: 'Banco de parceiros' },
+    ]);
   }
 
-  // 5. Administrativo e Financeiro
-  if (['ceo', 'cfin'].includes(perfil)) {
+  // 4. Administrativo e Financeiro (quando não é CEO, pois o CEO já vê Relatórios e Acessos no topo)
+  if (perfil === 'cfin') {
     const adm = [{ id: 'relatorios', label: 'Relatórios financeiros' }];
-    if (podeAcessos && perfil !== 'ceo') adm.push({ id: 'acessos', label: 'Acessos e senhas' });
-    grupos.push({ id: 'adm_grp', titulo: 'Administrativo e Financeiro', itens: adm });
+    if (podeAcessos) adm.push({ id: 'acessos', label: 'Acessos e senhas' });
+    addGrupo('adm_grp', 'Administrativo e Financeiro', adm);
   }
 
-  // 6. Biblioteca e Escritório (todos)
-  grupos.push({
-    id: 'bib_grp',
-    titulo: 'Biblioteca e Escritório',
-    itens: [
-      { id: 'escritorio', label: 'Organograma e Fluxogramas' },
-      { id: 'metodo', label: 'Método MA' },
-      { id: 'biblioteca', label: 'POPs, Manuais e Cursos' },
-      { id: 'projetos', label: 'Projetos' },
-      { id: 'compliance', label: 'Compliance e LGPD' },
-    ],
-  });
+  // 5. Biblioteca e Escritório (sem repetir Projetos/Compliance para o CEO)
+  const bib = [
+    { id: 'escritorio', label: 'Organograma e Fluxogramas' },
+    { id: 'metodo', label: 'Método MA' },
+    { id: 'biblioteca', label: 'POPs, Manuais e Cursos' },
+    { id: 'projetos', label: 'Projetos' },
+    { id: 'compliance', label: 'Compliance e LGPD' },
+  ];
+  addGrupo('bib_grp', 'Escritório e Biblioteca', bib);
 
   return grupos;
 }

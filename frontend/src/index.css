@@ -224,3 +224,23 @@ body {
   transform: scale(1.05);
   filter: brightness(1.12);
 }
+
+/* Scrollbar discreta na barra lateral escura */
+.ma-sidebar-scroll {
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
+}
+.ma-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.ma-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ma-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+}
+.ma-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(204, 20, 20, 0.7);
+}

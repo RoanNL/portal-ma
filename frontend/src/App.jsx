@@ -60,6 +60,10 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [pagina]);
+
   async function handleSair() {
     try {
       await apiFetch('/sair', { method: 'POST' });

@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from ..auth import JURIDICO, SENIOR, eh_ctr, exigir_usuario
 from ..db import get_conn, registrar_auditoria
+from ..realtime import notificar_evento
 
 router = APIRouter(tags=["esteira"])
 
@@ -130,6 +131,7 @@ def registrar_conferido(body: ConferidoIn, u: dict[str, Any] = Depends(exigir_us
             detalhe=obs,
             depois={"raiz": raiz, "processo": proc, "arquivo": arq},
         )
+        notificar_evento(conn, tipo="conferencias", chave=str(row["id"]), setor="Controladoria")
     return {"ok": True, "msg": f"Conferido registrado: {arq}, por {u['nome']}."}
 
 
@@ -181,4 +183,5 @@ def registrar_protocolo(body: ProtocoloIn, u: dict[str, Any] = Depends(exigir_us
             detalhe=f"data={dd.isoformat()} numero={num}",
             depois={"raiz": raiz, "processo": proc, "data_protocolo": dd.isoformat(), "numero": num},
         )
+        notificar_evento(conn, tipo="protocolos", chave=str(row["id"]), setor="Prazos")
     return {"ok": True, "msg": f"Protocolo registrado no portal ({dd:%d/%m}), por {u['nome']}."}

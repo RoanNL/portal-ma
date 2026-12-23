@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ChevronRight, LogOut, KeyRound, X } from 'lucide-react';
 import { PERFIS_LABELS, montarMenu } from '../config/menu';
 
@@ -13,8 +13,32 @@ export default function Sidebar({
   abertaMobile,
   onFecharMobile,
 }) {
-  const grupos = montarMenu(perfilAtivo, sessao.acessos);
+  const grupos = useMemo(
+    () => montarMenu(perfilAtivo, sessao.acessos),
+    [perfilAtivo, sessao.acessos]
+  );
+
   const [grupoAberto, setGrupoAberto] = useState(grupos[0]?.id || null);
+
+  // Mantém aberto o grupo que contém a página atual ao trocar de tela ou de perfil
+  useEffect(() => {
+    const dono = grupos.find((g) => g.itens.some((i) => i.id === paginaAtual));
+    if (dono) {
+      setGrupoAberto(dono.id);
+    } else if (grupos[0]) {
+      setGrupoAberto(grupos[0].id);
+    }
+  }, [grupos, paginaAtual]);
+
+  // Trava o scroll da página de fundo quando o menu mobile está aberto
+  useEffect(() => {
+    if (!abertaMobile) return undefined;
+    const anterior = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = anterior;
+    };
+  }, [abertaMobile]);
 
   function toggleGrupo(id) {
     setGrupoAberto((atual) => (atual === id ? null : id));
@@ -26,14 +50,14 @@ export default function Sidebar({
   }
 
   const conteudo = (
-    <aside className="w-64 bg-ma-side text-[#e9e3e3] flex flex-col h-full select-none">
-      {/* Logo oficial do timbre (igual ao index.html) */}
-      <div className="border-b border-white/10">
-        <div className="relative bg-white p-3.5 flex items-center justify-center">
+    <aside className="w-64 max-w-[82vw] bg-ma-side text-[#e9e3e3] flex flex-col h-full max-h-dvh overflow-y-auto overscroll-contain ma-sidebar-scroll select-none">
+      {/* Logo oficial do timbre (compacto para priorizar a navegação) */}
+      <div className="shrink-0 border-b border-white/10">
+        <div className="relative bg-white px-4 py-3 flex items-center justify-center">
           <img
             src="/logo.png"
             alt="Maximiliano Ataíde, Advocacia Trabalhista Individual e Coletiva"
-            className="h-16 md:h-40 w-full object-contain"
+            className="h-14 md:h-20 w-full object-contain"
           />
           <button
             type="button"
@@ -44,23 +68,21 @@ export default function Sidebar({
             <X size={20} />
           </button>
         </div>
-        <div className="px-4 py-3">
-          <div className="font-serif-ma font-bold text-2xl leading-tight text-white">
+        <div className="px-4 py-2.5">
+          <div className="font-serif-ma font-bold text-xl leading-tight text-white">
             Portal <span className="text-[#ff5a5f]">MA</span>
           </div>
-          <div className="text-xs text-[#9b9193] leading-snug mt-1">
-            Maximiliano Ataíde · Advocacia Individual e Coletiva
-            <br />
-            Gestão estratégica
+          <div className="text-[11px] text-[#9b9193] leading-snug mt-0.5">
+            Maximiliano Ataíde · Gestão estratégica
           </div>
         </div>
       </div>
 
       {/* Barra do usuário */}
-      <div className="px-4 py-3 border-b border-white/10 text-xs">
+      <div className="shrink-0 px-4 py-2.5 border-b border-white/10 text-xs">
         <div className="font-semibold text-sm text-white truncate">{sessao.nome}</div>
         <div className="text-[#9b9193] truncate">{sessao.perfil_nome}</div>
-        <div className="flex items-center gap-3 mt-2">
+        <div className="flex items-center gap-3 mt-1.5">
           <button
             type="button"
             onClick={onAbrirTrocaSenha}
@@ -80,7 +102,7 @@ export default function Sidebar({
 
       {/* Seletor "Ver como" exclusivo do CEO */}
       {sessao.ceo && (
-        <div className="px-4 py-2.5 border-b border-white/10">
+        <div className="shrink-0 px-4 py-2.5 border-b border-white/10">
           <label className="block text-[11px] uppercase tracking-wider text-[#9b9193] mb-1">
             Ver como
           </label>
@@ -99,7 +121,7 @@ export default function Sidebar({
       )}
 
       {/* Menu em acordeão */}
-      <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
+      <nav className="flex-1 p-2.5 pb-6 space-y-1">
         {grupos.map((g) => {
           const aberto = grupoAberto === g.id;
           return (
@@ -127,9 +149,9 @@ export default function Sidebar({
                         key={item.id}
                         type="button"
                         onClick={() => selecionarPagina(item.id)}
-                        className={`w-full text-left px-2.5 py-1.5 rounded-md text-xs transition cursor-pointer ${
+                        className={`ma-nav-item w-full text-left px-2.5 py-1.5 rounded-md text-xs cursor-pointer ${
                           ativo
-                            ? 'bg-ma-brand/25 text-white font-semibold border-l-2 border-ma-brand'
+                            ? 'ativo text-white font-semibold'
                             : 'text-[#d6cfcf] hover:bg-white/5 hover:text-white'
                         }`}
                       >
@@ -149,13 +171,13 @@ export default function Sidebar({
   return (
     <>
       {/* Desktop */}
-      <div className="hidden md:block md:sticky md:top-0 md:h-screen">{conteudo}</div>
+      <div className="hidden md:block md:sticky md:top-0 md:h-dvh md:shrink-0">{conteudo}</div>
 
       {/* Mobile Drawer */}
       {abertaMobile && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div className="fixed inset-0 bg-black/50" onClick={onFecharMobile} />
-          <div className="relative z-10 h-full">{conteudo}</div>
+          <div className="relative z-10 h-dvh">{conteudo}</div>
         </div>
       )}
     </>
