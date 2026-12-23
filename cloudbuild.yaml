@@ -1,0 +1,48 @@
+substitutions:
+  _REGION: southamerica-east1
+  _REPO: portal-ma
+  _SERVICE: portal-ma
+  _CLOUDSQL_INSTANCE: ${PROJECT_ID}:southamerica-east1:portal-ma-db
+  _SERVICE_ACCOUNT: portal-ma-run@${PROJECT_ID}.iam.gserviceaccount.com
+  _CORS_ORIGINS: https://interno.mataide.adv.br
+  _MIN_INSTANCES: "1"
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:latest
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - --all-tags
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ${_SERVICE}
+      - --image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}
+      - --region=${_REGION}
+      - --platform=managed
+      - --allow-unauthenticated
+      - --service-account=${_SERVICE_ACCOUNT}
+      - --add-cloudsql-instances=${_CLOUDSQL_INSTANCE}
+      - --timeout=3600
+      - --min-instances=${_MIN_INSTANCES}
+      - --max-instances=5
+      - --cpu=1
+      - --memory=1Gi
+      - --set-env-vars=COOKIE_SECURE=true,SESSION_HOURS=12,AUTH_GOOGLE_ENABLED=false,CORS_ORIGINS=${_CORS_ORIGINS}
+      - --set-secrets=DATABASE_URL=portal-ma-database-url:latest
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:${SHORT_SHA}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/${_SERVICE}:latest
