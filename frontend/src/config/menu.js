@@ -24,6 +24,7 @@ export const TITULOS_PAGINAS = {
   compliance: ['Compliance', 'Checklist de conformidade e LGPD'],
   parceiros: ['Banco de parceiros', 'Parceiros por especialidade e encaminhamentos'],
   checkins: ['Check-ins e problemas', 'Registro diário do Scrum e relatos de automação'],
+  estrategico: ['Painel Estratégico', 'Cruzamentos, análise de setores e desempenho da equipe'],
   comercial: ['Funil comercial (Kommo)', 'Leads, etapas e retornos'],
   relatorios: ['Relatórios gerais', 'Execuções e indicadores privados'],
   biblioteca: ['Biblioteca e manuais', 'POPs, Método MA e capacitação'],
@@ -47,12 +48,14 @@ export function montarMenu(perfil, podeAcessos = false) {
   meuDia.push({ id: 'checkins', label: 'Check-ins e relatos' });
   if (PLANO.has(perfil) && perfil !== 'ceo') {
     meuDia.push({ id: 'plano2027', label: 'Plano 2027: metas' });
+    meuDia.push({ id: 'estrategico', label: 'Painel Estratégico' });
   }
   grupos.push({ id: 'meudia_grp', titulo: 'Meu dia', itens: meuDia });
 
   // 2. CEO
   if (perfil === 'ceo') {
     const itensCeo = [
+      { id: 'estrategico', label: 'Painel Estratégico' },
       { id: 'plano2027', label: 'Plano 2027 (CEO)' },
       { id: 'relatorios', label: 'Relatórios gerais' },
       { id: 'projetos', label: 'Projetos' },
