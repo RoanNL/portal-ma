@@ -31,5 +31,14 @@ class Settings(BaseSettings):
     def google_domains_list(self) -> list[str]:
         return [d.strip().lower() for d in self.google_allowed_domains.split(",") if d.strip()]
 
+    anthropic_api_key: str = ""
+    claude_model_strategic: str = "claude-sonnet-5-6"
+    claude_model_fast: str = "claude-haiku-5-5"
+    claude_timeout_seconds: float = 90.0
+
+    @property
+    def claude_ativo(self) -> bool:
+        return bool(self.anthropic_api_key.strip())
+
 
 settings = Settings()

@@ -58,6 +58,9 @@ export default function EstrategicoPage() {
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(true);
   const [atualizando, setAtualizando] = useState(false);
+  const [claudeAtivo, setClaudeAtivo] = useState(false);
+  const [reanalisando, setReanalisando] = useState(false);
+  const [avisoIa, setAvisoIa] = useState('');
 
   const [aba, setAba] = useState('cruzamentos');
   const [filtroSetor, setFiltroSetor] = useState('todos');
@@ -91,6 +94,34 @@ export default function EstrategicoPage() {
     carregar(false);
   }, [carregar]);
 
+  useEffect(() => {
+    let ativo = true;
+    apiFetch('/api/estrategico/status')
+      .then((st) => {
+        if (ativo) setClaudeAtivo(Boolean(st?.claude_ativo));
+      })
+      .catch(() => {});
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  async function handleReanalisar() {
+    setReanalisando(true);
+    setAvisoIa('');
+    try {
+      const res = await apiFetch('/api/estrategico/reanalisar', {
+        method: 'POST',
+        body: {},
+      });
+      setAvisoIa(`Análise atualizada com ${res.modelo} às ${(res.gerado_em || '').slice(11, 16)}.`);
+      await carregar(true);
+    } catch (err) {
+      setAvisoIa(err.message || 'Não foi possível reanalisar agora.');
+    } finally {
+      setReanalisando(false);
+    }
+  }
   const { status: statusRealtime } = useRealtime((ev) => {
     const ehSnapshot = ev.tipo === 'snapshot' && ev.chave === 'painel-estrategico';
     if (ehSnapshot || EVENTOS_ESTRATEGICO.has(ev.tipo)) {
@@ -204,6 +235,26 @@ export default function EstrategicoPage() {
           >
             Atualizar
           </button>
+          {escopo.visao === 'global' && (
+            <button
+              type="button"
+              onClick={handleReanalisar}
+              disabled={reanalisando || !claudeAtivo}
+              title={
+                claudeAtivo
+                  ? 'Gera nova análise estratégica via Claude API usando dados ao vivo'
+                  : 'Aguardando configuração da ANTHROPIC_API_KEY no servidor'
+              }
+              className="px-2.5 py-1 rounded-md border border-ma-brand bg-ma-brand text-white font-semibold cursor-pointer disabled:opacity-50"
+            >
+              {reanalisando ? 'Analisando com IA…' : 'Reanalisar com IA'}
+            </button>
+          )}
+          {avisoIa && (
+        <div className="rounded-lg px-3 py-2 text-xs bg-[var(--surface)] border border-[var(--line)] text-[var(--fg)]">
+          {avisoIa}
+        </div>
+      )}
         </div>
       </div>
 

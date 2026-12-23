@@ -9,6 +9,9 @@ from ..db import get_conn, registrar_auditoria
 from ..estrategico import PERFIS_AUTORIZADOS, coletar_metricas_ao_vivo, filtrar_painel_estrategico
 from ..realtime import notificar_evento
 
+from ..claude_engine import reanalisar_painel_estrategico
+from ..config import settings
+
 
 router = APIRouter(tags=["snapshots"])
 
@@ -109,6 +112,40 @@ def ler_painel_estrategico(u: dict[str, Any] = Depends(exigir_usuario)) -> Any:
         return resultado
     except PermissionError as exc:
         raise HTTPException(status_code=403, detail=str(exc))
+
+class ReanaliseIn(BaseModel):
+    foco: str = ""
+
+
+@router.get("/api/estrategico/status")
+def status_motor_ia(_: dict[str, Any] = Depends(exigir_usuario)) -> dict[str, Any]:
+    return {
+        "claude_ativo": settings.claude_ativo,
+        "modelo_estrategico": settings.claude_model_strategic,
+        "modelo_rapido": settings.claude_model_fast,
+    }
+
+
+@router.post("/api/estrategico/reanalisar")
+def acionar_reanalise_estrategica(
+    body: ReanaliseIn | None = None,
+    u: dict[str, Any] = Depends(exigir_ceo_ou_automacao),
+) -> dict[str, Any]:
+    if not settings.claude_ativo:
+        raise HTTPException(
+            status_code=503,
+            detail="API do Claude ainda não configurada (defina ANTHROPIC_API_KEY no servidor).",
+        )
+    try:
+        with get_conn() as conn:
+            return reanalisar_painel_estrategico(
+                conn,
+                usuario_id=u.get("id"),
+                quem_nome=u["nome"],
+                foco_extra=(body.foco if body else ""),
+            )
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 @router.get("/privado/{chave}.json")
